@@ -1,0 +1,39 @@
+.meeting-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.meeting-list > li + li {
+  border-top: var(--border-width) solid var(--color-border);
+}
+.meeting-list__row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  box-shadow: inset 3px 0 0 var(--tone);
+  font-size: var(--text-sm);
+}
+.meeting-list__time {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-xs);
+}
+.meeting-list__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.meeting-list__main .subtle {
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 640px) {
+  .meeting-list__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .meeting-list__time {
+    grid-column: 1 / -1;
+  }
+}

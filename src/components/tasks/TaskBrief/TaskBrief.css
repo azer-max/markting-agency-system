@@ -1,0 +1,46 @@
+.task-brief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.task-brief__section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.task-brief__heading {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.task-brief__text {
+  margin: 0;
+  color: var(--color-text-secondary);
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+.task-brief__list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+.task-brief__brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+}
+.task-brief__swatches {
+  display: flex;
+  gap: 4px;
+}
+.task-brief__swatch {
+  width: 18px;
+  height: 18px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: 4px;
+}

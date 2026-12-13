@@ -1,0 +1,25 @@
+.employee-overview__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.employee-overview__identity > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.employee-overview__skills {
+  margin-top: var(--space-4);
+}
+.employee-overview__reports {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.employee-overview__reports a {
+  color: inherit;
+}

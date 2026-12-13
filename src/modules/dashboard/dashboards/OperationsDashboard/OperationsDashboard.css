@@ -1,0 +1,35 @@
+.ops-slip {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ops-slip > li + li {
+  border-top: var(--border-width) solid var(--color-border);
+}
+.ops-slip__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 14px;
+  border: none;
+  background: none;
+  text-align: left;
+}
+.ops-slip__row:hover {
+  background: var(--color-row-hover);
+}
+.ops-slip__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+.ops-slip__main .subtle {
+  font-size: var(--text-xs);
+}
+.ops-slip__delta {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}

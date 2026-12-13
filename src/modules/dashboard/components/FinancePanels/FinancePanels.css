@@ -1,0 +1,78 @@
+.receivables {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+}
+.receivables__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.receivables__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: var(--text-sm);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.receivables__row:hover {
+  color: var(--color-text-primary);
+  background: var(--color-row-hover);
+}
+.receivables__row span:nth-child(2) {
+  font-size: var(--text-xs);
+}
+
+.profit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.profit-table th {
+  padding: 8px 14px;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.profit-table td {
+  padding: 7px 14px;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.profit-table .num {
+  text-align: right;
+}
+.profit-table td a:hover {
+  color: var(--color-primary);
+}
+.profit-table__margin {
+  display: grid;
+  grid-template-columns: minmax(48px, 1fr) 38px;
+  align-items: center;
+  gap: 8px;
+}
+.profit-table__margin .mono {
+  text-align: right;
+  font-size: var(--text-xs);
+}
+.profit-table__note {
+  padding: 8px 14px;
+  font-size: var(--text-2xs);
+}
+
+@media (max-width: 640px) {
+  .receivables {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .receivables__list {
+    width: 100%;
+  }
+}

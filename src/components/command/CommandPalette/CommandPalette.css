@@ -1,0 +1,95 @@
+.palette-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-palette);
+  display: flex;
+  justify-content: center;
+  padding: 12vh var(--space-3) var(--space-3);
+  background: var(--color-overlay);
+  backdrop-filter: blur(2px);
+  animation: fade-in var(--transition-fast);
+}
+.palette {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: min(520px, 76vh);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-elevated);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: rise-in var(--transition-normal);
+}
+.palette__search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-bottom: var(--border-width) solid var(--color-border);
+  color: var(--color-text-muted);
+}
+.palette__search input {
+  flex: 1;
+  height: 50px;
+  border: none;
+  background: transparent;
+  font-size: var(--text-md);
+  outline: none;
+}
+.palette__search kbd {
+  padding: 1px 6px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+.palette__results {
+  overflow-y: auto;
+  padding: 6px;
+}
+.palette__group {
+  padding: 8px 8px 4px;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.palette__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  text-align: left;
+}
+.palette__item.is-active {
+  background: var(--color-primary-soft);
+  color: var(--color-text-primary);
+}
+.palette__item.is-active svg:first-child {
+  color: var(--color-primary);
+}
+.palette__label {
+  flex: 1;
+  min-width: 0;
+}
+.palette__hint {
+  max-width: 40%;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.palette__enter {
+  color: var(--color-text-muted);
+}
+.palette__empty {
+  padding: var(--space-6);
+  text-align: center;
+  color: var(--color-text-muted);
+}

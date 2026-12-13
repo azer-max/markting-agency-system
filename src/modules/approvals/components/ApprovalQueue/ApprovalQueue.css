@@ -1,0 +1,16 @@
+.approval-queue__rev {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-warning);
+}
+.approval-queue__when {
+  margin-left: auto;
+}
+.approval-queue__meta {
+  justify-content: flex-start;
+}
+.approval-queue__meta .truncate {
+  flex: 1;
+  min-width: 0;
+}

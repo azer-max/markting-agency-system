@@ -1,0 +1,16 @@
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-mark__bg {
+  fill: var(--color-primary);
+}
+.brand-mark__glyph {
+  fill: var(--color-text-on-primary);
+}
+.brand-mark__name {
+  font-size: var(--text-md);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}

@@ -1,0 +1,29 @@
+.brand-settings__mark {
+  margin-bottom: var(--space-4);
+}
+.brand-settings__swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.brand-settings__swatches li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+.brand-settings__swatches li > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.brand-settings__swatch {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}

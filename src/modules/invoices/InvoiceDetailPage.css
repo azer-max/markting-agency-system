@@ -1,0 +1,16 @@
+.invoice-detail__meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.invoice-detail__meta a {
+  color: var(--color-text-secondary);
+}
+.invoice-detail__meta a:hover {
+  color: var(--color-primary);
+}
+.invoice-detail__balance {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}

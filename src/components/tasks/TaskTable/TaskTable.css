@@ -1,0 +1,22 @@
+.task-table__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 220px;
+  max-width: 420px;
+  font-weight: 500;
+}
+.task-table__code {
+  font-size: var(--text-xs);
+  flex-shrink: 0;
+}
+.task-table__pin {
+  color: var(--color-emergency);
+  flex-shrink: 0;
+}
+.task-table__person {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 160px;
+}

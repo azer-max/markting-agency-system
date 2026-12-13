@@ -1,0 +1,35 @@
+.sla {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 90px;
+}
+.sla__labels {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+.sla__state {
+  color: var(--tone);
+  font-weight: 600;
+}
+.sla__detail {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.sla__track {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-surface-elevated);
+  overflow: hidden;
+}
+.sla__fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: var(--tone);
+  border-radius: inherit;
+  transition: transform var(--transition-slow);
+}

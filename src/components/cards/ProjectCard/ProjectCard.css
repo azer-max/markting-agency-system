@@ -1,0 +1,59 @@
+.project-card[data-health="EMERGENCY"] {
+  border-color: color-mix(in srgb, var(--color-emergency) 50%, transparent);
+  box-shadow: inset 3px 0 0 var(--color-emergency);
+}
+.project-card[data-health="BLOCKED"] {
+  box-shadow: inset 3px 0 0 var(--color-orange);
+}
+.project-card[data-health="AT_RISK"] {
+  box-shadow: inset 3px 0 0 var(--color-warning);
+}
+.project-card__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.project-card__title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.project-card__title .mono {
+  font-size: var(--text-2xs);
+}
+.project-card__title .subtle:last-child {
+  font-size: var(--text-xs);
+}
+.project-card__badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.project-card__reason {
+  font-size: var(--text-xs);
+}
+.project-card__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.project-card__stats dt {
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.project-card__stats dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.project-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: var(--border-width) solid var(--color-border);
+  font-size: var(--text-xs);
+}

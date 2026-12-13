@@ -1,0 +1,50 @@
+.roles-matrix {
+  max-height: 70vh;
+  overflow: auto;
+}
+.roles-matrix table {
+  min-width: 900px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-xs);
+}
+.roles-matrix thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 6px;
+  border-bottom: var(--border-width) solid var(--color-border-strong);
+  background: var(--color-surface);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+.roles-matrix th[scope="row"] {
+  position: sticky;
+  left: 0;
+  padding: 5px 12px;
+  background: var(--color-surface);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+.roles-matrix td {
+  padding: 5px 6px;
+  border-bottom: var(--border-width) solid var(--color-border);
+  text-align: center;
+}
+.roles-matrix__group th {
+  padding: 10px 12px 4px;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.roles-matrix__no {
+  display: inline-block;
+  width: 6px;
+  height: 1px;
+  background: var(--color-border-strong);
+}

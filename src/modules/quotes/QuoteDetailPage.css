@@ -1,0 +1,43 @@
+.quote-detail__meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.quote-detail__meta a {
+  color: var(--color-text-secondary);
+}
+.quote-detail__meta a:hover,
+.quote-detail__preview:hover {
+  color: var(--color-primary);
+}
+.quote-detail__share {
+  display: flex;
+  gap: 8px;
+}
+.quote-detail__share input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.quote-detail__preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+.quote-detail__response {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--tone, var(--color-border));
+}
+.quote-detail__response p {
+  margin: 0;
+  font-style: italic;
+}

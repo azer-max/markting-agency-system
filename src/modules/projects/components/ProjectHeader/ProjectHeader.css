@@ -1,0 +1,12 @@
+.project-header__meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.project-header__meta a {
+  color: var(--color-text-secondary);
+}
+.project-header__meta a:hover {
+  color: var(--color-primary);
+}

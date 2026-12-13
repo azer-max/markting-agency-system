@@ -1,0 +1,22 @@
+.client-perf__kpis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.client-perf__kpis li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-sm);
+}
+.client-perf__kpis .subtle {
+  font-size: var(--text-xs);
+}
+.client-perf__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}

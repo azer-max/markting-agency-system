@@ -1,0 +1,25 @@
+.deadline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.deadline svg {
+  color: var(--tone);
+  flex-shrink: 0;
+}
+.deadline__relative {
+  color: var(--tone);
+  font-weight: 500;
+}
+.deadline[data-tone="success"] .deadline__relative,
+.deadline[data-tone="neutral"] .deadline__relative {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+.deadline--emergency .deadline__relative {
+  font-weight: 700;
+}

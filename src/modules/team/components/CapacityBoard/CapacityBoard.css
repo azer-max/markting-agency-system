@@ -1,0 +1,13 @@
+.capacity-board__days {
+  display: inline-flex;
+  gap: 3px;
+}
+.capacity-board__days span {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--tone, var(--color-surface-sunken));
+}
+.capacity-board__days span[data-tone="neutral"] {
+  background: var(--color-surface-sunken);
+}

@@ -1,0 +1,23 @@
+.content-context__files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.content-context__files li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--color-text-muted);
+}
+.content-context__files a {
+  flex: 1;
+  color: var(--color-text-primary);
+}
+.content-context__files a:hover {
+  color: var(--color-primary);
+}

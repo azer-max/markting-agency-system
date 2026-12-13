@@ -1,0 +1,7 @@
+.projects-name {
+  display: flex;
+  flex-direction: column;
+}
+.projects-name .mono {
+  font-size: var(--text-2xs);
+}

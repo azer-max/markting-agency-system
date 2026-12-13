@@ -1,0 +1,1494 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{BRAND_NAME}} — Software Architecture &amp; Functional Specification</title>
+    <!--@HEAD-->
+  </head>
+  <body>
+    <!-- ===================================================== COVER -->
+    <section class="cover">
+      <div class="cover__glow"></div>
+      <div class="cover__inner">
+        <div class="cover__brand"><span class="cover__mark">{{BRAND_SHORT}}</span>{{BRAND_NAME}}</div>
+        <p class="cover__eyebrow">Marketing Agency Management System</p>
+        <h1 class="cover__title">Software Architecture &amp;<br />Functional Specification</h1>
+        <p class="cover__subtitle">{{BRAND_TAGLINE}}. System design, database schema, API contract, use cases and a screen-by-screen walkthrough of the platform.</p>
+        <dl class="cover__meta">
+          <div><dt>Version</dt><dd>v{{VERSION}}</dd></div>
+          <div><dt>Date</dt><dd>{{DATE}}</dd></div>
+          <div><dt>Prepared by</dt><dd>{{AUTHOR}}</dd></div>
+          <div><dt>Organization</dt><dd>{{ORG_NAME}}</dd></div>
+        </dl>
+        <p class="cover__standard">Structured after IEEE 830 / ISO/IEC/IEEE 29148 (SRS) and Technical Design Document conventions · Classification: Internal — Confidential</p>
+      </div>
+    </section>
+
+    <!-- ===================================================== DOCUMENT CONTROL -->
+    <section class="page-break">
+      <span class="doc-title-source">{{BRAND_NAME}} · Software Architecture &amp; Functional Specification · v{{VERSION}}</span>
+      <span class="doc-classification-source">{{ORG_NAME}} · Internal — Confidential</span>
+      <h2 id="document-control" style="margin-top: 0">Document control</h2>
+      <h3>Document history</h3>
+      <table>
+        <thead>
+          <tr><th style="width: 14mm">Version</th><th style="width: 24mm">Date</th><th style="width: 38mm">Author</th><th>Change summary</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0.1</td><td>{{DATE_DRAFT}}</td><td>{{AUTHOR}}</td><td>Initial outline: scope, roles, architecture skeleton.</td></tr>
+          <tr><td>0.5</td><td>{{DATE_DRAFT}}</td><td>{{AUTHOR}}</td><td>Database schema (PostgreSQL), engines, services and security model documented.</td></tr>
+          <tr><td>0.9</td><td>{{DATE}}</td><td>{{AUTHOR}}</td><td>Business-rule hardening (approval gate, leave self-review, payroll lock, file client scoping, overpayment, quote expiry) and 41 automated tests.</td></tr>
+          <tr><td><strong>{{VERSION}}</strong></td><td>{{DATE}}</td><td>{{AUTHOR}}</td><td>First complete release: use cases, API contract, ERDs, data dictionary, annotated screens, repository index.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Review &amp; approval</h3>
+      <table>
+        <thead><tr><th>Role</th><th>Name</th><th style="width: 30mm">Date</th><th style="width: 34mm">Signature</th></tr></thead>
+        <tbody>
+          <tr><td>Product owner</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>Technical lead</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          <tr><td>Quality assurance</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Document facts</h3>
+      <table class="kv">
+        <tbody>
+          <tr><th>Product</th><td>{{BRAND_NAME}} — {{BRAND_DESCRIPTION}}</td></tr>
+          <tr><th>Repository location</th><td><code>{{REPO_PATH}}</code></td></tr>
+          <tr><th>Version control</th><td>{{GIT_INFO}}</td></tr>
+          <tr><th>Codebase size</th><td>{{FILE_COUNT}} files in the repository index · {{SRC_FILE_COUNT}} source files under <code>src/</code></td></tr>
+          <tr><th>Data model</th><td>{{TABLE_COUNT}} PostgreSQL tables (<code>database/schema.sql</code>)</td></tr>
+          <tr><th>Access model</th><td>{{ROLE_COUNT}} roles · {{PERMISSION_COUNT}} permissions (<code>src/config/roles.js</code>, <code>src/config/permissions.js</code>)</td></tr>
+          <tr><th>Generated</th><td>{{GENERATED_AT}} by <code>docs/build/build-pdf.mjs</code> — tables, diagrams, screens and the repository index are generated from the source code, so they match this build exactly.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Conventions used in this document</h3>
+      <ul>
+        <li><code>monospace</code> marks file paths, identifiers, permission keys and API routes.</li>
+        <li><span class="pill ok">Implemented</span> means the behaviour runs in the current build; <span class="pill target">Target</span> marks the production backend contract that the current services are designed to sit behind.</li>
+        <li>Error messages quoted in use cases are the exact strings raised by <code>src/services/*.service.js</code>.</li>
+        <li>Screen identifiers (<code>SCR-nn</code>) and use-case identifiers (<code>UC-nn</code>) are cross-referenced throughout.</li>
+      </ul>
+    </section>
+
+    <!-- ===================================================== TOC -->
+    <nav class="toc">
+      <h1>Table of contents</h1>
+      <!--@TOC-->
+    </nav>
+
+    <!-- ===================================================== 1. OVERVIEW -->
+    <section>
+      <h1 class="chapter"><span class="num">1</span>Project Overview &amp; Scope</h1>
+
+      <h2><span class="num">1.1</span>Executive summary</h2>
+      <p class="lead">{{BRAND_NAME}} is an operating system for marketing agencies. It replaces the patchwork of spreadsheets, chat threads, shared drives and separate HR and accounting tools that agencies typically run on, with one permission-driven platform that covers the full life of client work — from the first quote to the final invoice.</p>
+      <p>Agencies lose margin in the gaps between tools: deadlines that silently slip when an upstream task finishes late, feedback buried in chat, deliverables approved by the wrong person, invoices that are never chased, and no reliable view of which clients are actually profitable. {{BRAND_NAME}} closes those gaps with a dependency-aware task engine (dynamic deadlines, SLA warnings and automatic emergency escalation), a structured approval and revision workflow with client sign-off, capacity and leave planning, payroll, quotes, invoices, payments, expenses and profitability analytics — all governed by a central role and permission model and an immutable audit trail.</p>
+      <p>The platform is built for agency owners and leadership, project and account managers, production staff (copywriters, content creators, designers, editors, social and performance marketers, developers), HR and finance. Each role lands on a dashboard designed for its job and sees only the information it is permitted to see; clients interact through secure, token-based links without needing an account.</p>
+
+      <h2><span class="num">1.2</span>Problem statement</h2>
+      <table>
+        <thead><tr><th style="width: 52mm">Problem</th><th>Impact</th><th style="width: 58mm">{{BRAND_NAME}} response</th></tr></thead>
+        <tbody>
+          <tr><td>Deadlines are static while work is dependent</td><td>Downstream teams discover late hand-offs only when they are already late.</td><td>Dependency engine locks tasks and recalculates due dates from the actual hand-off using each task type's SLA.</td></tr>
+          <tr><td>No early warning before a deadline is missed</td><td>Emergencies are discovered by the client.</td><td>SLA worker warns at 4h / 2h / 1h before due, flags overdue work, escalates to EMERGENCY after 2h overdue.</td></tr>
+          <tr><td>Feedback and approvals scattered across chat</td><td>Revisions are lost, wrong versions are delivered, nobody knows who approved what.</td><td>Structured approval workflow (internal → client → delivered) with categorised revision requests and file versioning.</td></tr>
+          <tr><td>Workload is invisible</td><td>Some people are overloaded while others are idle; leave collides with deadlines.</td><td>Capacity engine (booked vs available hours), leave conflict detection, meeting conflict detection.</td></tr>
+          <tr><td>Finance disconnected from delivery</td><td>Unbilled work, unchased invoices, unknown margins.</td><td>Quote → invoice → payment reconciliation, receivables aging, profitability per client and project.</td></tr>
+          <tr><td>Sensitive data over-shared</td><td>Salaries and other clients' files visible to the wrong people.</td><td>Central RBAC, client scoping, salary isolation, append-only audit log, row-level security.</td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">1.3</span>System objectives</h2>
+      <table>
+        <thead><tr><th style="width: 9mm">#</th><th>Objective</th><th style="width: 62mm">Measure of success</th></tr></thead>
+        <tbody>
+          <tr><td>O1</td><td>Single source of truth for clients, projects, campaigns and tasks.</td><td>100% of client work tracked as tasks linked to a client (enforced: a task cannot exist without a client).</td></tr>
+          <tr><td>O2</td><td>Reduce missed deadlines through automatic warnings and escalation.</td><td>Every open task receives SLA warnings before due; overdue work becomes an emergency within 2 hours.</td></tr>
+          <tr><td>O3</td><td>Eliminate unapproved deliveries.</td><td>Delivery requires an APPROVED state; assignees cannot approve, complete or cancel reviewed work themselves.</td></tr>
+          <tr><td>O4</td><td>Reduce manual coordination time by ~40%.</td><td>Hand-offs, deadline shifts, notifications and reminders happen automatically.</td></tr>
+          <tr><td>O5</td><td>Real-time visibility of capacity and delivery risk.</td><td>Role dashboards show emergencies, at-risk projects and utilisation live.</td></tr>
+          <tr><td>O6</td><td>Faster cash collection and margin awareness.</td><td>Invoice aging and reminders automated; profitability visible per client/project with a 35% low-margin alert.</td></tr>
+          <tr><td>O7</td><td>Protect sensitive information.</td><td>Salary visible only with <code>salary.view</code>; every critical action logged immutably; tenant isolation by <code>organization_id</code>.</td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">1.4</span>Scope</h2>
+      <div class="two-col">
+        <div>
+          <h4>In scope</h4>
+          <ul>
+            <li>Clients, contacts, brand kits, contracts and retainers</li>
+            <li>Projects, campaigns, health and budgets</li>
+            <li>Task engine: types, SLAs, dependencies, dynamic deadlines, emergencies, timers, checklists, comments</li>
+            <li>Content and creative workspaces</li>
+            <li>Approvals, revisions, client sign-off, file versions</li>
+            <li>Calendar, meetings and conflict detection</li>
+            <li>Team directory, capacity, attendance, leave, performance</li>
+            <li>Payroll with adjustments and period locking</li>
+            <li>Quotes (with public client link), invoices, payments, expenses</li>
+            <li>Analytics, profitability, notifications, activity log, settings</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Out of scope (v{{VERSION}})</h4>
+          <ul>
+            <li>Publishing directly to social networks (publish dates are tracked, not posted)</li>
+            <li>Ad-platform API ingestion (KPI actuals are entered manually)</li>
+            <li>Bank feed integration (reconciliation is manual with references)</li>
+            <li>Native mobile apps (the web app is fully responsive)</li>
+            <li>Client portal accounts (clients use secure share links)</li>
+          </ul>
+          <div class="note"><p><strong>Implementation status.</strong> The current build runs the complete domain layer (services, engines, workers) in the browser over a repository abstraction persisted to <code>localStorage</code>. The PostgreSQL schema and REST contract in chapters 4–5 define the production backend; services map 1:1 to API endpoints.</p></div>
+        </div>
+      </div>
+
+      <h2><span class="num">1.5</span>Target audience &amp; user roles</h2>
+      <p>Roles are defined once in <code>src/config/roles.js</code>. The UI never checks a role name — it asks <code>can(permission)</code> — so adding a role requires no UI change. The full role × permission matrix is in section 6.2.</p>
+      <!--@ROLES_TABLE-->
+      <p class="small muted">Clients are an external actor: they do not have accounts and interact only through tokenised links (public quote page, <code>SCR-20</code>).</p>
+
+      <h2><span class="num">1.6</span>Glossary</h2>
+      <table class="compact">
+        <thead><tr><th style="width: 38mm">Term</th><th>Definition</th></tr></thead>
+        <tbody>
+          <tr><td>SLA</td><td>Standard hours allowed for a task type from hand-off (e.g. Copywriting 4h, Reel Editing 12h). Drives dynamic deadlines and warnings.</td></tr>
+          <tr><td>Dependency / lock</td><td>A task that cannot start until its predecessor tasks are APPROVED or COMPLETED.</td></tr>
+          <tr><td>Dynamic deadline</td><td>A due date recalculated from the actual completion time of a dependency; <code>plannedDueAt</code> keeps the original plan.</td></tr>
+          <tr><td>Emergency</td><td>A task escalated manually (<code>tasks.emergency</code>) or automatically (2h overdue). Pinned, notified on in-app, email and WhatsApp channels.</td></tr>
+          <tr><td>Approval status</td><td>Deliverable review state: NOT_SUBMITTED → PENDING_INTERNAL → PENDING_CLIENT → APPROVED (or CHANGES_REQUESTED / REJECTED).</td></tr>
+          <tr><td>Deliverable stage</td><td>Production stage: BRIEF → PRODUCTION → INTERNAL_REVIEW → CLIENT_REVIEW → REVISION → APPROVED → DELIVERED.</td></tr>
+          <tr><td>Capacity</td><td>Booked hours ÷ available hours per person (thresholds 50% / 85% / 100%).</td></tr>
+          <tr><td>Loaded cost</td><td>Salary-derived hourly cost × 1.6 (benefits, office, tooling) used for profitability.</td></tr>
+          <tr><td>Tenant / organization</td><td>An agency. Every organization-owned record carries <code>organization_id</code>.</td></tr>
+          <tr><td>RLS</td><td>PostgreSQL row-level security; restricts every query to the current request's organization.</td></tr>
+          <tr><td>RBAC</td><td>Role-based access control with permission keys and wildcards (<code>*</code>, <code>namespace.*</code>).</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===================================================== 2. REPOSITORY -->
+    <section>
+      <h1 class="chapter"><span class="num">2</span>Repository &amp; Project Structure</h1>
+
+      <h2><span class="num">2.1</span>Repository location</h2>
+      <table class="kv">
+        <tbody>
+          <tr><th>Absolute path</th><td><code>{{REPO_PATH}}</code></td></tr>
+          <tr><th>Package</th><td><code>agency-os</code> (private) — Vite + React 18, JavaScript / JSX</td></tr>
+          <tr><th>Version control</th><td>{{GIT_INFO}}</td></tr>
+          <tr><th>Documentation</th><td><code>{{REPO_PATH}}/docs</code> — this PDF, its source, the screenshots and the build scripts</td></tr>
+          <tr><th>Database schema</th><td><code>{{REPO_PATH}}/database/schema.sql</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3>Getting started</h3>
+      <pre><code>cd "{{REPO_PATH}}"
+npm install
+npm run dev          # http://localhost:5173 — sign in by choosing any seeded employee
+npm test             # vitest: engine + service tests
+npm run build        # production bundle in dist/
+
+# Database (PostgreSQL 15+)
+createdb agencyos &amp;&amp; psql -d agencyos -f database/schema.sql
+
+# Rebuild this document
+cd docs/build &amp;&amp; npm install &amp;&amp; npm run build</code></pre>
+
+      <h2><span class="num">2.2</span>Top-level layout</h2>
+      <table>
+        <thead><tr><th style="width: 58mm">Path</th><th>Contents</th></tr></thead>
+        <tbody>
+          <tr><td><code>index.html</code>, <code>vite.config.js</code>, <code>jsconfig.json</code></td><td>Vite entry, build configuration and the <code>@/</code> → <code>src/</code> alias.</td></tr>
+          <tr><td><code>package.json</code></td><td>Scripts (<code>dev</code>, <code>build</code>, <code>preview</code>, <code>test</code>) and dependencies.</td></tr>
+          <tr><td><code>database/schema.sql</code></td><td>Production PostgreSQL schema: tables, constraints, indexes, triggers, RLS policies, DB roles.</td></tr>
+          <tr><td><code>scripts/check-unused-imports.mjs</code></td><td>Static check that fails on unused imports.</td></tr>
+          <tr><td><code>src/</code></td><td>Application source (see 2.3).</td></tr>
+          <tr><td><code>docs/</code></td><td>This documentation: <code>source/</code> (content + stylesheet), <code>screenshots/</code>, <code>build/</code> (capture &amp; PDF scripts).</td></tr>
+          <tr><td><code>README.md</code></td><td>Quick start, configuration and security overview.</td></tr>
+          <tr><td><code>typescript-backup.tar.gz</code></td><td>Archive of the previous TypeScript version (pre-JSX migration).</td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">2.3</span>Source architecture (<code>src/</code>)</h2>
+      <table>
+        <thead><tr><th style="width: 48mm">Path</th><th>Responsibility</th><th style="width: 46mm">Rule</th></tr></thead>
+        <tbody>
+          <tr><td><code>src/config/</code></td><td>Brand, system rules, permissions, roles, navigation, task types, statuses, notifications.</td><td>The only place identity, rules and roles are defined.</td></tr>
+          <tr><td><code>src/routes/</code></td><td><code>AppRoutes.jsx</code> (lazy routes) and <code>RequirePermission.jsx</code> guard.</td><td>Routing kept out of <code>App.jsx</code>.</td></tr>
+          <tr><td><code>src/layouts/</code></td><td><code>AppLayout</code>: sidebar, top header, command palette, global modals, task drawer.</td><td>Shared page chrome.</td></tr>
+          <tr><td><code>src/modules/&lt;page&gt;/</code></td><td>One folder per page; page-only components in <code>modules/&lt;page&gt;/components</code> or <code>sections</code>.</td><td>Page assembles sections; each with its own CSS.</td></tr>
+          <tr><td><code>src/components/</code></td><td>Reusable UI: tables, charts, drawers, cards, finance documents, task widgets, UI primitives.</td><td>Only genuinely reusable components.</td></tr>
+          <tr><td><code>src/hooks/</code></td><td>Store subscriptions, current user/permissions, scoped data, derived insights.</td><td>Read-only; never write data.</td></tr>
+          <tr><td><code>src/services/</code></td><td>Business operations — the only code that writes data. Authorize → validate → write → log → notify.</td><td>Every sensitive action re-checks permissions.</td></tr>
+          <tr><td><code>src/services/engines/</code></td><td>Pure functions: dependency, deadline, SLA, capacity, conflicts, health, payroll, finance, profitability, performance.</td><td>No I/O; unit-tested.</td></tr>
+          <tr><td><code>src/services/workers/</code></td><td>Interval sweeps: SLA escalation, invoice aging; <code>scheduler.js</code>.</td><td>Job queue in production.</td></tr>
+          <tr><td><code>src/lib/</code></td><td>Store and repositories, auth helpers, errors, event bus, session, theme projection.</td><td>Infrastructure only.</td></tr>
+          <tr><td><code>src/data/seed/</code></td><td>Demo organization: people, clients, projects, campaigns, tasks, finance, schedule.</td><td>Deterministic relative to "now".</td></tr>
+          <tr><td><code>src/styles/</code></td><td><code>variables.css</code>, <code>global.css</code>, <code>animations.css</code>.</td><td>Global only; section CSS lives next to its component.</td></tr>
+          <tr><td><code>src/types/</code>, <code>src/utils/</code></td><td>Domain enumerations (JSDoc) and formatting/date helpers.</td><td>Shared, framework-free.</td></tr>
+        </tbody>
+      </table>
+      <p>The complete list of every file path in the repository is reproduced in <a href="#appendix-a">Appendix A</a>.</p>
+    </section>
+
+    <!-- ===================================================== 3. ARCHITECTURE -->
+    <section>
+      <h1 class="chapter"><span class="num">3</span>Technical Architecture &amp; Stack</h1>
+
+      <h2><span class="num">3.1</span>Technology stack</h2>
+      <table>
+        <thead><tr><th style="width: 30mm">Layer</th><th>Technology</th><th style="width: 24mm">Status</th></tr></thead>
+        <tbody>
+          <tr><td>Frontend</td><td>React 18 (JSX), Vite 5, React Router 6 (lazy routes), lucide-react icons, modular CSS with design tokens (CSS custom properties projected from <code>brand.js</code>). No UI framework lock-in; responsive desktop / tablet / mobile.</td><td><span class="pill ok">Implemented</span></td></tr>
+          <tr><td>Domain layer</td><td>Plain JavaScript services, pure engines and interval workers; repository pattern over a versioned store; event bus for realtime UI updates.</td><td><span class="pill ok">Implemented</span></td></tr>
+          <tr><td>Persistence (current)</td><td>Browser <code>localStorage</code> (<code>agencyos.db.v1</code>) behind repositories that stamp <code>organizationId</code>, timestamps and soft deletes.</td><td><span class="pill ok">Implemented</span></td></tr>
+          <tr><td>Backend</td><td>Node.js 22 LTS + TypeScript-free ESM API (Express or Fastify), the same service and engine modules, Zod-style request validation, JWT access tokens + rotating refresh tokens, argon2id password hashing.</td><td><span class="pill target">Target</span></td></tr>
+          <tr><td>Database</td><td>PostgreSQL 15+ with <code>pgcrypto</code> and <code>btree_gist</code>; row-level security; triggers for audit immutability and payroll locking. Query layer: Prisma or Kysely (SQL-first).</td><td><span class="pill ok">Schema ready</span></td></tr>
+          <tr><td>Jobs &amp; realtime</td><td>BullMQ on Redis for SLA/finance sweeps and notification delivery; WebSocket/SSE channel for live updates.</td><td><span class="pill target">Target</span></td></tr>
+          <tr><td>File storage</td><td>Private S3-compatible object storage; downloads via short-lived signed URLs (300 s); SHA-256 checksums per version.</td><td><span class="pill target">Target</span></td></tr>
+          <tr><td>Notifications</td><td>In-app (implemented), email (SMTP/SES) and WhatsApp Business API channels for emergencies.</td><td><span class="pill target">Partial</span></td></tr>
+          <tr><td>DevOps</td><td>Docker images, GitHub Actions / Cursor CI (lint, unused-import check, tests, build), staging + production environments, managed PostgreSQL with PITR, CDN for static assets, TLS everywhere.</td><td><span class="pill target">Target</span></td></tr>
+          <tr><td>Testing</td><td>Vitest unit tests for engines and services (41 tests), browser verification with Chrome DevTools automation.</td><td><span class="pill ok">Implemented</span></td></tr>
+          <tr><td>Documentation</td><td>Paged.js + Mermaid + Puppeteer pipeline generating this PDF from source.</td><td><span class="pill ok">Implemented</span></td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">3.2</span>System context</h2>
+      <figure>
+        <div class="diagram medium">
+          <div class="mermaid">
+flowchart LR
+  subgraph Agency["Agency staff (browser)"]
+    OWN["Owner / Leadership"]
+    PM["Project &amp; Account Managers"]
+    PROD["Production team<br/>content · creative · social · performance · dev"]
+    HRF["HR &amp; Finance"]
+  end
+  CLIENT["Client<br/>(no account)"]
+  SYS["{{BRAND_NAME}}<br/>Marketing Agency<br/>Management System"]
+  EMAIL["Email provider"]
+  WA["WhatsApp Business API"]
+  STORE["Object storage<br/>(deliverables, receipts)"]
+  OWN --> SYS
+  PM --> SYS
+  PROD --> SYS
+  HRF --> SYS
+  CLIENT -- "secure quote link" --> SYS
+  SYS -- "notifications" --> EMAIL
+  SYS -- "emergency alerts" --> WA
+  SYS -- "signed URLs" --> STORE
+          </div>
+        </div>
+        <figcaption><strong>Figure 3.1</strong> — System context: actors and external systems.</figcaption>
+      </figure>
+
+      <h2><span class="num">3.3</span>Layered application architecture</h2>
+      <p>The code is layered so the UI never writes data directly and business rules live in exactly one place. The same services run in the browser today and behind the HTTP API in production.</p>
+      <figure>
+        <div class="diagram medium">
+          <div class="mermaid">
+flowchart TB
+  UI["UI layer — modules/ · components/ · layouts/<br/>asks can(permission), never checks role names"]
+  HOOKS["Hooks — useData · useCurrentUser · useScopedData · useInsights<br/>subscriptions, client scoping, derived insights"]
+  SVC["Services — task · approval · client · file · schedule · people · finance · notification · activity<br/>authorize → validate → write → log → notify"]
+  ENG["Engines (pure) — dependency · deadline · SLA · capacity · conflict · health · payroll · finance · profitability · performance"]
+  REPO["Repositories — stamp organization_id, timestamps, soft delete<br/>activity repository is append-only"]
+  STORE[("Store<br/>localStorage today · PostgreSQL via API")]
+  WRK["Workers — SLA sweep (30 s) · finance sweep (60 s)"]
+  BUS(["Event bus — realtime UI refresh"])
+  CFG[/"config/ — brand · system · roles · permissions · navigation · task types · statuses"/]
+  UI --> HOOKS
+  UI -- "commands" --> SVC
+  HOOKS --> REPO
+  SVC --> ENG
+  SVC --> REPO
+  WRK --> SVC
+  REPO --> STORE
+  SVC -. "publish" .-> BUS
+  BUS -. "subscribe" .-> HOOKS
+  CFG -.-> UI
+  CFG -.-> SVC
+          </div>
+        </div>
+        <figcaption><strong>Figure 3.2</strong> — Layers and their responsibilities.</figcaption>
+      </figure>
+
+      <h2><span class="num">3.4</span>Production deployment architecture</h2>
+      <figure>
+        <div class="diagram medium">
+          <div class="mermaid">
+flowchart LR
+  B["Browser SPA<br/>React build"] -->|HTTPS| CDN["CDN<br/>static assets"]
+  B -->|"HTTPS · JWT"| GW["API gateway / load balancer<br/>TLS · rate limiting · WAF"]
+  C["Client share link"] -->|HTTPS| GW
+  GW --> API1["API service (Node.js)<br/>services + engines"]
+  GW --> API2["API service replica"]
+  API1 --> PG[("PostgreSQL 15<br/>RLS · triggers")]
+  API2 --> PG
+  API1 --> R[("Redis<br/>queues · cache")]
+  API2 --> R
+  R --> W["Workers<br/>SLA · finance · notifications"]
+  W --> PG
+  W --> MAIL["Email"]
+  W --> WAPI["WhatsApp"]
+  API1 --> S3[("Object storage<br/>private bucket")]
+  PG -. "WAL archiving / PITR" .-> BK[("Encrypted backups")]
+          </div>
+        </div>
+        <figcaption><strong>Figure 3.3</strong> — Target production topology.</figcaption>
+      </figure>
+
+      <h2><span class="num">3.5</span>Request lifecycle</h2>
+      <figure>
+        <div class="diagram">
+          <div class="mermaid">
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant UI as React UI
+  participant API as API service
+  participant S as Service layer
+  participant DB as PostgreSQL
+  U->>UI: Action (e.g. approve deliverable)
+  UI->>API: POST /api/v1/tasks/:id/approve (Bearer JWT)
+  API->>API: Verify JWT, resolve employee + organization
+  API->>DB: BEGIN, then SET LOCAL app.organization_id and app.employee_id
+  API->>S: approve(actorId, taskId, note)
+  S->>S: authorize(actor, approvals.review) and state guards
+  S->>DB: UPDATE tasks / INSERT approval_events (RLS-filtered)
+  S->>DB: INSERT activity_logs (append-only)
+  S->>DB: INSERT notifications
+  API->>DB: COMMIT
+  API-->>UI: 200 OK + updated task
+  API-)UI: Realtime event (task.updated)
+          </div>
+        </div>
+        <figcaption><strong>Figure 3.4</strong> — Authenticated write request with tenant isolation and audit logging.</figcaption>
+      </figure>
+
+      <h2><span class="num">3.6</span>Key design decisions</h2>
+      <table>
+        <thead><tr><th style="width: 9mm">ADR</th><th style="width: 44mm">Decision</th><th>Rationale</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td>Configuration-driven identity, roles and rules</td><td>Brand, roles, permissions, SLAs and thresholds live in <code>src/config</code>; no component hard-codes a color, product name or role check. Re-branding or adding a role is a config change.</td></tr>
+          <tr><td>02</td><td>Permission checks in the service layer</td><td>Hiding a button is never the only protection; every write re-authorizes the actor. The UI and services share helpers (e.g. <code>canSetTaskStatus</code>) so they cannot drift.</td></tr>
+          <tr><td>03</td><td>Pure engines</td><td>Deadlines, SLA, capacity, payroll and finance maths are side-effect free, deterministic and unit-tested; identical on client and server.</td></tr>
+          <tr><td>04</td><td>Repository abstraction</td><td>Swapping localStorage for the HTTP API changes only the repository implementation, not services or UI.</td></tr>
+          <tr><td>05</td><td>Append-only activity log</td><td>Audit entries are frozen in the app and protected by triggers and grants in PostgreSQL.</td></tr>
+          <tr><td>06</td><td>Multi-tenant from day one</td><td>Every organization-owned row has <code>organization_id</code>; RLS is the backstop against cross-tenant reads.</td></tr>
+          <tr><td>07</td><td>Salary isolation</td><td>Salary is stored in <code>employee_compensation</code>, unreadable by the application DB role; only the payroll role can read it.</td></tr>
+          <tr><td>08</td><td>Modular page → section → component structure</td><td>Each page assembles sections with their own CSS; reusable components live in <code>src/components</code>. Keeps files small and ownership clear.</td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">3.7</span>Configuration</h2>
+      <table>
+        <thead><tr><th style="width: 50mm">File</th><th>Controls</th></tr></thead>
+        <tbody>
+          <tr><td><code>src/config/brand.js</code></td><td>Name, short name, tagline, logo paths, colors, gradients, chart series, fonts, radius. Projected onto CSS custom properties by <code>lib/theme.js</code>.</td></tr>
+          <tr><td><code>src/config/system.js</code></td><td>Organization, timezone, currency, working hours/days, SLA warnings, capacity thresholds, attendance, payroll and finance rules, worker intervals.</td></tr>
+          <tr><td><code>src/config/permissions.js</code></td><td>Every permission key (wildcards <code>*</code> and <code>namespace.*</code>).</td></tr>
+          <tr><td><code>src/config/roles.js</code></td><td>Roles → permissions, department and default dashboard.</td></tr>
+          <tr><td><code>src/config/navigation.js</code></td><td>Sidebar groups, routes and required permissions (also used by the route guard and command palette).</td></tr>
+          <tr><td><code>src/config/taskTypes.js</code></td><td>Task types, SLA hours, default estimates, platforms, supported file types.</td></tr>
+          <tr><td><code>src/config/statuses.js</code></td><td>Every status with label and tone.</td></tr>
+          <tr><td><code>src/config/notifications.js</code></td><td>Notification types and delivery channels.</td></tr>
+        </tbody>
+      </table>
+      <h3>System rules (from <code>system.js</code>)</h3>
+      <!--@SYSTEM_TABLE-->
+      <h3>Task types &amp; SLA (from <code>taskTypes.js</code>)</h3>
+      <!--@TASK_TYPES_TABLE-->
+
+      <h2><span class="num">3.8</span>Business engines</h2>
+      <table>
+        <thead><tr><th style="width: 46mm">Engine (<code>services/engines</code>)</th><th>Responsibility</th></tr></thead>
+        <tbody>
+          <tr><td><code>dependency.engine.js</code></td><td>Blocking dependencies, lock state, cycle detection (including self-dependency).</td></tr>
+          <tr><td><code>deadline.engine.js</code></td><td>Recalculates downstream due dates from the actual hand-off plus each task's SLA, within working hours.</td></tr>
+          <tr><td><code>sla.engine.js</code></td><td>Remaining time, warning thresholds (4h / 2h / 1h), overdue and emergency eligibility.</td></tr>
+          <tr><td><code>capacity.engine.js</code></td><td>Booked vs available hours per employee and day; available / normal / busy / overloaded bands.</td></tr>
+          <tr><td><code>conflict.engine.js</code></td><td>Meeting conflicts against meetings, deadlines, leave and holidays; leave conflicts against tasks and meetings.</td></tr>
+          <tr><td><code>health.engine.js</code></td><td>Project health: on track / at risk / blocked / emergency / completed.</td></tr>
+          <tr><td><code>payroll.engine.js</code></td><td>Net pay = base + overtime (×1.5) + bonuses − unpaid leave − deductions − penalties.</td></tr>
+          <tr><td><code>finance.engine.js</code></td><td>Line totals with discount and tax, invoice balances (only VERIFIED/RECONCILED payments count), aging.</td></tr>
+          <tr><td><code>profitability.engine.js</code></td><td>Revenue vs loaded labour cost and expenses per client/project; margin and low-margin flags.</td></tr>
+          <tr><td><code>performance.engine.js</code></td><td>On-time rate, revision rate and performance score per employee.</td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">3.9</span>State machines</h2>
+      <figure>
+        <div class="diagram">
+          <div class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> BACKLOG
+  BACKLOG --> TODO
+  TODO --> IN_PROGRESS: start / timer
+  IN_PROGRESS --> WAITING
+  WAITING --> IN_PROGRESS
+  IN_PROGRESS --> BLOCKED
+  BLOCKED --> IN_PROGRESS
+  IN_PROGRESS --> IN_REVIEW: submit for review
+  IN_REVIEW --> REVISION: revision requested
+  REVISION --> IN_REVIEW: resubmit
+  IN_REVIEW --> APPROVED: reviewer approves
+  APPROVED --> COMPLETED: delivered / completed
+  TODO --> CANCELLED: manager only
+  IN_PROGRESS --> CANCELLED: manager only
+  COMPLETED --> [*]
+  CANCELLED --> [*]
+          </div>
+        </div>
+        <figcaption><strong>Figure 3.5</strong> — Task status lifecycle. Dependency locks block IN_PROGRESS until predecessors are done.</figcaption>
+      </figure>
+      <figure>
+        <div class="diagram">
+          <div class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> NOT_SUBMITTED
+  NOT_SUBMITTED --> PENDING_INTERNAL: assignee submits
+  PENDING_INTERNAL --> APPROVED: reviewer approves (not own work)
+  PENDING_INTERNAL --> PENDING_CLIENT: send to client
+  APPROVED --> PENDING_CLIENT: send to client
+  PENDING_CLIENT --> APPROVED: client approved
+  PENDING_CLIENT --> CHANGES_REQUESTED: client changes
+  PENDING_INTERNAL --> CHANGES_REQUESTED: revision requested
+  CHANGES_REQUESTED --> PENDING_INTERNAL: resubmitted
+  PENDING_INTERNAL --> REJECTED: rejected with reason
+  APPROVED --> DELIVERED: mark delivered (once)
+  DELIVERED --> [*]
+          </div>
+        </div>
+        <figcaption><strong>Figure 3.6</strong> — Deliverable approval states (<code>approval.service.js</code> guards every transition).</figcaption>
+      </figure>
+      <div class="two-col">
+        <figure>
+          <div class="diagram">
+            <div class="mermaid">
+stateDiagram-v2
+  [*] --> DRAFT
+  DRAFT --> SENT
+  SENT --> APPROVED: client
+  SENT --> CHANGES_REQUESTED: client
+  SENT --> REJECTED: client
+  CHANGES_REQUESTED --> SENT: re-sent
+  CHANGES_REQUESTED --> APPROVED: client
+  APPROVED --> CONVERTED: to invoice
+            </div>
+          </div>
+          <figcaption><strong>Figure 3.7</strong> — Quote states.</figcaption>
+        </figure>
+        <figure>
+          <div class="diagram">
+            <div class="mermaid">
+stateDiagram-v2
+  [*] --> DRAFT
+  DRAFT --> SENT
+  DRAFT --> CANCELLED
+  SENT --> PARTIALLY_PAID
+  SENT --> OVERDUE: past due
+  PARTIALLY_PAID --> PAID
+  OVERDUE --> PARTIALLY_PAID
+  OVERDUE --> PAID
+  SENT --> PAID
+            </div>
+          </div>
+          <figcaption><strong>Figure 3.8</strong> — Invoice states (derived by the finance worker).</figcaption>
+        </figure>
+      </div>
+
+      <h2><span class="num">3.10</span>Background workers</h2>
+      <figure>
+        <div class="diagram">
+          <div class="mermaid">
+flowchart LR
+  T(["Every 30 s"]) --> SW["SLA worker"]
+  SW --> Q{"Open task<br/>with due date?"}
+  Q -- "within 4h / 2h / 1h" --> WARN["Threshold warning<br/>(once per threshold)"]
+  Q -- "past due" --> OD["Flag overdue<br/>notify assignee + managers"]
+  OD --> E{"More than 2h<br/>overdue?"}
+  E -- yes --> EM["Escalate to EMERGENCY<br/>pin · in-app + email + WhatsApp"]
+  T2(["Every 60 s"]) --> FW["Finance worker"]
+  FW --> INV["Derive invoice status<br/>(paid / partial / overdue)"]
+  FW --> REM["Due-date reminders"]
+  T2 --> LV["Leave sync<br/>employee ON_LEAVE status"]
+          </div>
+        </div>
+        <figcaption><strong>Figure 3.9</strong> — Worker sweeps (intervals from <code>system.js → workers</code>). Each warning is logged once; duplicates are prevented by <code>sla_log</code>.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ===================================================== 4. DATABASE -->
+    <section>
+      <h1 class="chapter"><span class="num">4</span>Database Design</h1>
+
+      <h2><span class="num">4.1</span>Design principles</h2>
+      <ul>
+        <li><strong>Engine:</strong> PostgreSQL 15+, UUID primary keys (<code>gen_random_uuid()</code>), <code>timestamptz</code> everywhere, money as <code>numeric(14,2)</code>.</li>
+        <li><strong>Multi-tenancy:</strong> every organization-owned table carries <code>organization_id</code> and has a forced RLS policy <code>organization_id = current_org_id()</code>, set per request with <code>SET LOCAL app.organization_id</code>.</li>
+        <li><strong>Integrity:</strong> foreign keys on every relationship; CHECK constraints mirror the status enumerations in <code>src/config/statuses.js</code>; date-range checks (<code>end &gt;= start</code>).</li>
+        <li><strong>Soft delete &amp; audit columns:</strong> <code>created_at</code>, <code>updated_at</code> (trigger-maintained), <code>deleted_at</code>.</li>
+        <li><strong>Immutability:</strong> <code>activity_logs</code> rejects UPDATE, DELETE and TRUNCATE by trigger; the app role has no UPDATE/DELETE grant.</li>
+        <li><strong>Separation of duties in the schema:</strong> leave and expense reviewers cannot be the requester (CHECK); payroll adjustments are rejected once a period is approved (trigger).</li>
+        <li><strong>Sensitive data isolation:</strong> salary in <code>employee_compensation</code>, revoked from <code>agencyos_app</code>, readable only by <code>agencyos_payroll</code>. Quote share tokens stored only as hashes.</li>
+        <li><strong>Performance:</strong> partial indexes for hot paths (open tasks per assignee, unread notifications, open receivables, pending queues) and a GiST index for meeting-overlap detection.</li>
+      </ul>
+
+      <h2><span class="num">4.2</span>Domain overview</h2>
+      <!--@DOMAIN_TABLE-->
+      <figure>
+        <div class="diagram medium">
+          <div class="mermaid">
+flowchart LR
+  ORG["Organization &amp; identity<br/>organizations · roles · employees · accounts"]
+  CLI["Clients<br/>clients · contacts · social accounts"]
+  PRJ["Delivery<br/>projects · campaigns · members"]
+  TSK["Task engine<br/>tasks · dependencies · checklist · comments · revisions"]
+  FIL["Files &amp; approvals<br/>files · versions · approval events"]
+  SCH["Time &amp; people<br/>meetings · time · attendance · leave · holidays"]
+  PAY["Payroll (restricted)<br/>runs · adjustments · compensation"]
+  FIN["Finance<br/>quotes · invoices · line items · payments · expenses"]
+  AUD["Audit &amp; messaging<br/>activity logs · notifications"]
+  ORG --> CLI --> PRJ --> TSK --> FIL
+  ORG --> SCH
+  ORG --> PAY
+  CLI --> FIN
+  PRJ --> FIN
+  TSK --> SCH
+  TSK -.-> AUD
+  FIN -.-> AUD
+          </div>
+        </div>
+        <figcaption><strong>Figure 4.1</strong> — Data domains and their dependencies.</figcaption>
+      </figure>
+
+      <h2><span class="num">4.3</span>Entity-relationship diagrams</h2>
+      <p>The ERDs below are generated directly from <code>database/schema.sql</code>. Notation (crow's foot): <code>||</code> exactly one, <code>|o</code> zero or one, <code>o{</code> zero or many. Relationship labels show the foreign-key column. Every table also references <code>organizations</code> through <code>organization_id</code>; those edges are drawn only in the identity diagram to keep the others readable. Entities shown greyed with only <code>id</code> belong to another domain. Columns: PK, FK and UK keys plus the most important attributes; the full column list is in the data dictionary (4.5).</p>
+      <!--@ERD_DIAGRAMS-->
+
+      <h2><span class="num">4.4</span>Relationship catalogue</h2>
+      <p>Every foreign key in the schema with its cardinality.</p>
+      <!--@RELATIONSHIPS-->
+
+      <h2><span class="num">4.5</span>Data dictionary</h2>
+      <p>Generated from <code>database/schema.sql</code>. <span class="key pk">PK</span> primary key, <span class="key fk">FK</span> foreign key, <span class="key uk">UK</span> unique. Allowed values for status columns come from their CHECK constraints.</p>
+      <!--@DATA_DICTIONARY-->
+
+      <h2><span class="num">4.6</span>Triggers, policies &amp; database roles</h2>
+      <table>
+        <thead><tr><th style="width: 56mm">Object</th><th>Behaviour</th></tr></thead>
+        <tbody>
+          <tr><td><code>touch_updated_at()</code></td><td>BEFORE UPDATE trigger on 22 tables keeps <code>updated_at</code> current.</td></tr>
+          <tr><td><code>reject_activity_mutation()</code></td><td>Raises <em>"activity_logs is append-only"</em> on UPDATE, DELETE or TRUNCATE of <code>activity_logs</code>.</td></tr>
+          <tr><td><code>assert_payroll_period_open()</code></td><td>Rejects INSERT/UPDATE/DELETE of <code>payroll_adjustments</code> when the period's run is not DRAFT.</td></tr>
+          <tr><td><code>&lt;table&gt;_tenant</code> policies</td><td>Forced RLS on all 36 organization-owned tables: <code>USING / WITH CHECK (organization_id = current_org_id())</code>.</td></tr>
+          <tr><td><code>notifications_recipient</code></td><td>Restrictive policy: users read only their own notifications.</td></tr>
+          <tr><td><code>agencyos_app</code></td><td>API connection role: CRUD on all tables except <code>employee_compensation</code> (revoked); no UPDATE/DELETE/TRUNCATE on <code>activity_logs</code>.</td></tr>
+          <tr><td><code>agencyos_payroll</code></td><td>Used only by the payroll service for <code>salary.view</code> users: compensation, payroll tables, read-only people/attendance/leave.</td></tr>
+          <tr><td><code>current_org_id()</code>, <code>current_employee_id()</code></td><td>Read <code>app.organization_id</code> / <code>app.employee_id</code> session settings set per request transaction.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===================================================== 5. API -->
+    <section>
+      <h1 class="chapter"><span class="num">5</span>API Specification</h1>
+      <div class="note">
+        <p><strong>Status.</strong> The REST contract below is the production interface. Each endpoint delegates to the service function listed, which already enforces the permission, validation and state rules in the current build. Request and response bodies use camelCase JSON; the database uses snake_case.</p>
+      </div>
+
+      <h2><span class="num">5.1</span>Conventions</h2>
+      <table class="kv">
+        <tbody>
+          <tr><th>Base URL</th><td><code>https://api.&lt;agency-domain&gt;/api/v1</code></td></tr>
+          <tr><th>Authentication</th><td><code>Authorization: Bearer &lt;access JWT&gt;</code> (15 min); refresh via HTTP-only, secure, SameSite=Strict cookie (30 days, rotated on use).</td></tr>
+          <tr><th>Tenant</th><td>Resolved from the token; never accepted from the request body. Applied with <code>SET LOCAL app.organization_id</code>.</td></tr>
+          <tr><th>Content type</th><td><code>application/json; charset=utf-8</code>; uploads use pre-signed object-storage URLs.</td></tr>
+          <tr><th>Pagination</th><td>Cursor-based: <code>?limit=50&amp;cursor=&lt;opaque&gt;</code> → <code>{ data, nextCursor }</code>.</td></tr>
+          <tr><th>Filtering &amp; sorting</th><td><code>?status=IN_REVIEW&amp;clientId=…&amp;sort=-dueAt</code></td></tr>
+          <tr><th>Idempotency</th><td><code>Idempotency-Key</code> header honoured on POST for payments, invoices and quotes.</td></tr>
+          <tr><th>Rate limits</th><td>Login and public quote endpoints: 10 req/min/IP; authenticated API: 600 req/min/user.</td></tr>
+          <tr><th>Timestamps</th><td>ISO 8601 UTC (<code>2026-10-07T09:00:00Z</code>); dates as <code>YYYY-MM-DD</code>; money as decimal strings in the organization currency.</td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">5.2</span>Error model</h2>
+      <pre><code>HTTP/1.1 422 Unprocessable Entity
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "The revision deadline must be in the future.",
+    "requestId": "req_01J9Z6Q4R8"
+  }
+}</code></pre>
+      <table>
+        <thead><tr><th style="width: 22mm">HTTP</th><th style="width: 42mm">Code</th><th>Raised when (service error class)</th></tr></thead>
+        <tbody>
+          <tr><td>400</td><td><code>BAD_REQUEST</code></td><td>Malformed JSON or missing required fields (schema validation).</td></tr>
+          <tr><td>401</td><td><code>UNAUTHENTICATED</code></td><td>Missing, expired or invalid access token.</td></tr>
+          <tr><td>403</td><td><code>FORBIDDEN</code></td><td><code>ForbiddenError</code> — missing permission, self-approval, wrong client scope.</td></tr>
+          <tr><td>404</td><td><code>NOT_FOUND</code></td><td>Record does not exist in the caller's organization (RLS makes other tenants' records invisible).</td></tr>
+          <tr><td>409</td><td><code>CONFLICT</code> / <code>LOCKED</code></td><td><code>DomainError</code> — invalid state transition, locked dependency, payroll period locked, already reviewed.</td></tr>
+          <tr><td>422</td><td><code>VALIDATION_ERROR</code></td><td><code>ValidationError</code> — business validation (overpayment, overlapping leave, cycle, past deadline).</td></tr>
+          <tr><td>429</td><td><code>RATE_LIMITED</code></td><td>Rate limit exceeded.</td></tr>
+          <tr><td>500</td><td><code>INTERNAL</code></td><td>Unexpected failure (logged with <code>requestId</code>).</td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">5.3</span>Endpoint catalogue</h2>
+      <table class="compact">
+        <thead><tr><th style="width: 13mm">Method</th><th style="width: 58mm">Route</th><th style="width: 36mm">Permission</th><th>Service function</th></tr></thead>
+        <tbody>
+          <tr><td colspan="4" class="muted"><strong>Authentication</strong></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/auth/login</code></td><td>public</td><td>auth (argon2id verify, lockout)</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/auth/refresh</code></td><td>refresh cookie</td><td>auth (rotate refresh token)</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/auth/logout</code></td><td>authenticated</td><td>auth (revoke refresh token)</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/me</code></td><td>authenticated</td><td>current employee, role, permissions</td></tr>
+          <tr><td colspan="4" class="muted"><strong>Clients, projects, campaigns</strong></td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/clients</code>, <code>/clients/:id</code></td><td><code>clients.view</code> + scoping</td><td>repository list/get</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/clients</code></td><td><code>clients.manage</code></td><td><code>createClient</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/projects</code></td><td><code>projects.manage</code></td><td><code>createProject</code></td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td><code>/projects/:id/health</code></td><td><code>projects.manage</code></td><td><code>setProjectHealthOverride</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/campaigns</code></td><td><code>campaigns.manage</code></td><td><code>createCampaign</code></td></tr>
+          <tr><td colspan="4" class="muted"><strong>Tasks</strong></td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/tasks</code>, <code>/tasks/:id</code></td><td><code>tasks.view.own</code> / <code>.all</code></td><td>scoped list/get</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/tasks</code></td><td><code>tasks.create</code></td><td><code>createTask</code></td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td><code>/tasks/:id</code></td><td>assignee / reviewer / manager</td><td><code>updateTaskDetails</code>, <code>setPriority</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/tasks/:id/assign</code></td><td><code>tasks.assign</code></td><td><code>assignTask</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/tasks/:id/status</code></td><td>edit rights + approval gate</td><td><code>changeStatus</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/tasks/:id/emergency</code></td><td><code>tasks.emergency</code></td><td><code>setEmergency</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/tasks/:id/submit</code></td><td>edit rights</td><td><code>submitForReview</code></td></tr>
+          <tr><td><span class="method post">POST</span> <span class="method delete">DEL</span></td><td><code>/tasks/:id/dependencies[/:depId]</code></td><td><code>tasks.manage</code></td><td><code>addDependency</code>, <code>removeDependency</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/tasks/:id/checklist</code></td><td>edit rights</td><td><code>addChecklistItem</code>, <code>toggleChecklistItem</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/tasks/:id/comments</code></td><td>edit rights</td><td><code>addComment</code></td></tr>
+          <tr><td><span class="method put">PUT</span></td><td><code>/tasks/:id/content/:block</code></td><td>edit rights</td><td><code>saveContentBlock</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/timers/start</code>, <code>/timers/stop</code></td><td>edit rights</td><td><code>startTimer</code>, <code>stopTimer</code></td></tr>
+          <tr><td colspan="4" class="muted"><strong>Approvals &amp; files</strong></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/tasks/:id/approve</code></td><td><code>approvals.review</code></td><td><code>approve</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/tasks/:id/revisions</code></td><td><code>approvals.review</code></td><td><code>requestRevision</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/tasks/:id/reject</code></td><td><code>approvals.review</code></td><td><code>reject</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/tasks/:id/send-to-client</code></td><td><code>approvals.client</code></td><td><code>sendToClient</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/tasks/:id/deliver</code></td><td><code>approvals.review</code></td><td><code>markDelivered</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/files</code> (returns pre-signed upload URL)</td><td><code>files.upload</code> + assignee/manager</td><td><code>uploadFile</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/files/:id/final</code></td><td><code>files.upload</code></td><td><code>markFileFinal</code></td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/files/:id/versions/:vid/url</code></td><td><code>files.view</code> + client scope</td><td><code>getSignedUrl</code> (300 s)</td></tr>
+          <tr><td colspan="4" class="muted"><strong>Scheduling &amp; people</strong></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/meetings/preview-conflicts</code></td><td><code>meetings.schedule</code></td><td><code>previewMeetingConflicts</code></td></tr>
+          <tr><td><span class="method post">POST</span> <span class="method delete">DEL</span></td><td><code>/meetings[/:id]</code></td><td><code>meetings.schedule</code> / organiser</td><td><code>scheduleMeeting</code>, <code>cancelMeeting</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/attendance/check-in</code>, <code>/check-out</code></td><td><code>attendance.self</code></td><td><code>checkIn</code>, <code>checkOut</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/leave-requests</code></td><td><code>leave.request</code></td><td><code>requestLeave</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/leave-requests/:id/review</code></td><td><code>leave.approve</code></td><td><code>reviewLeave</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/payroll/adjustments[/:id/approve]</code></td><td><code>payroll.manage</code></td><td><code>addPayrollAdjustment</code>, <code>approvePayrollAdjustment</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/payroll/runs/:period/approve</code></td><td><code>payroll.manage</code></td><td><code>approvePayrollRun</code></td></tr>
+          <tr><td colspan="4" class="muted"><strong>Finance</strong></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/quotes</code>, <code>/quotes/:id/send</code></td><td><code>quotes.manage</code></td><td><code>createQuote</code>, <code>sendQuote</code></td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/public/quotes/:token</code></td><td>public (token)</td><td><code>findQuoteByToken</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/public/quotes/:token/response</code></td><td>public (token)</td><td><code>respondToQuote</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/quotes/:id/convert</code></td><td><code>invoices.manage</code></td><td><code>convertQuoteToInvoice</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/invoices</code>, <code>/invoices/:id/send|cancel|remind</code></td><td><code>invoices.manage</code></td><td><code>createInvoice</code>, <code>sendInvoice</code>, <code>cancelInvoice</code>, <code>sendInvoiceReminder</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/payments</code></td><td><code>payments.reconcile</code></td><td><code>recordPayment</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/payments/:id/verify|reconcile|reject</code></td><td><code>payments.reconcile</code></td><td><code>verifyPayment</code>, <code>reconcilePayment</code>, <code>rejectPayment</code></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/expenses</code>, <code>/expenses/:id/review</code></td><td><code>expenses.manage</code></td><td><code>createExpense</code>, <code>reviewExpense</code></td></tr>
+          <tr><td colspan="4" class="muted"><strong>Notifications, activity, analytics</strong></td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/notifications</code></td><td>recipient only</td><td>RLS restrictive policy</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/notifications/:id/read</code>, <code>/read-all</code></td><td>recipient only</td><td><code>markNotificationRead</code>, <code>markAllNotificationsRead</code></td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/activity?entityType=&amp;entityId=</code></td><td><code>activity.view</code></td><td>append-only read</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/analytics/:view</code></td><td><code>analytics.view</code> / <code>finance.profitability</code></td><td>engines (capacity, health, profitability, performance)</td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">5.4</span>Core endpoint specifications</h2>
+
+      <h3><span class="method post">POST</span> <code>/api/v1/auth/login</code></h3>
+      <div class="two-col">
+        <pre><code>// Request
+{
+  "email": "nour@amara.agency",
+  "password": "••••••••••••"
+}</code></pre>
+        <pre><code>// 200 OK  (Set-Cookie: refresh=…; HttpOnly; Secure)
+{
+  "accessToken": "eyJhbGciOiJFZERTQSJ9…",
+  "expiresIn": 900,
+  "user": { "id": "emp_nour", "name": "Nour Hassan",
+            "role": "PM", "permissions": ["projects.*", "tasks.*", "…"] }
+}</code></pre>
+      </div>
+      <pre><code>// 401 Unauthorized
+{ "error": { "code": "UNAUTHENTICATED", "message": "Email or password is incorrect." } }
+// 423 Locked — after 5 failed attempts (user_accounts.locked_until)
+{ "error": { "code": "ACCOUNT_LOCKED", "message": "Too many attempts. Try again in 15 minutes." } }</code></pre>
+
+      <h3><span class="method post">POST</span> <code>/api/v1/tasks</code></h3>
+      <div class="two-col">
+        <pre><code>// Request — permission tasks.create
+{
+  "title": "Summer menu carousel (8 slides)",
+  "clientId": "cli_nilebites",
+  "projectId": "prj_nb_summer",
+  "type": "CAROUSEL_DESIGN",
+  "priority": "HIGH",
+  "assigneeId": "emp_hana",
+  "reviewerId": "emp_laila",
+  "dependsOn": ["tsk_nb_copy"],
+  "estimatedHours": 6
+}</code></pre>
+        <pre><code>// 201 Created
+{
+  "id": "tsk_c8n2w0d1",
+  "code": "NB-SML-116",
+  "status": "TODO",
+  "approvalStatus": "NOT_SUBMITTED",
+  "slaHours": 8,
+  "dueAt": "2026-10-08T14:00:00Z",
+  "plannedDueAt": "2026-10-08T14:00:00Z",
+  "locked": true
+}</code></pre>
+      </div>
+      <pre><code>// 422 — examples raised by createTask
+{ "error": { "code": "VALIDATION_ERROR", "message": "The project doesn't belong to this client." } }
+{ "error": { "code": "VALIDATION_ERROR", "message": "A due date is required." } }
+{ "error": { "code": "VALIDATION_ERROR", "message": "Yara Wael is on leave and can't receive new assignments." } }
+// 403
+{ "error": { "code": "FORBIDDEN", "message": "You don't have permission to perform this action." } }</code></pre>
+
+      <h3><span class="method post">POST</span> <code>/api/v1/tasks/:id/status</code></h3>
+      <div class="two-col">
+        <pre><code>// Request
+{ "status": "IN_PROGRESS" }
+
+// 200 OK
+{ "id": "tsk_ev_design", "status": "IN_PROGRESS",
+  "startedAt": "2026-10-07T06:12:00Z" }</code></pre>
+        <pre><code>// 409 LOCKED
+{ "error": { "code": "LOCKED",
+  "message": "Locked: waiting on \"AM review: EV copy\"." } }
+// 403 approval gate
+{ "error": { "code": "FORBIDDEN",
+  "message": "Only a reviewer can approve work." } }</code></pre>
+      </div>
+
+      <h3><span class="method post">POST</span> <code>/api/v1/tasks/:id/revisions</code></h3>
+      <div class="two-col">
+        <pre><code>// Request — permission approvals.review
+{
+  "reason": "Brand guidelines",
+  "comment": "Use the warm palette; logo clear-space.",
+  "priority": "HIGH",
+  "deadline": "2026-10-08T12:00:00Z",
+  "source": "INTERNAL"
+}</code></pre>
+        <pre><code>// 200 OK
+{ "taskId": "tsk_ev_design", "revision": 2,
+  "status": "REVISION",
+  "approvalStatus": "CHANGES_REQUESTED",
+  "dueAt": "2026-10-08T12:00:00Z" }
+
+// 422
+{ "error": { "code": "VALIDATION_ERROR",
+  "message": "The revision deadline must be in the future." } }</code></pre>
+      </div>
+
+      <h3><span class="method post">POST</span> <code>/api/v1/payments</code></h3>
+      <div class="two-col">
+        <pre><code>// Request — permission payments.reconcile
+// Idempotency-Key: 6c1f…
+{
+  "invoiceId": "inv_2026_0050",
+  "amount": "34200.00",
+  "method": "BANK_TRANSFER",
+  "reference": "CIB-TRX-889123",
+  "receivedAt": "2026-10-07"
+}</code></pre>
+        <pre><code>// 201 Created
+{ "id": "pay_7q1k", "status": "PENDING",
+  "invoiceStatus": "SENT",
+  "outstanding": "68400.00" }   // counts once VERIFIED
+
+// 422
+{ "error": { "code": "VALIDATION_ERROR",
+  "message": "Amount exceeds the outstanding balance of EGP 68,400." } }</code></pre>
+      </div>
+
+      <h3><span class="method post">POST</span> <code>/api/v1/public/quotes/:token/response</code></h3>
+      <div class="two-col">
+        <pre><code>// Request — no account; token from the share link
+{ "action": "CHANGES_REQUESTED",
+  "note": "Please split the identity system into two phases." }</code></pre>
+        <pre><code>// 200 OK
+{ "number": "QT-2026-0021", "status": "CHANGES_REQUESTED" }
+// 409
+{ "error": { "code": "CONFLICT", "message":
+  "This quote has expired. Please ask the agency for an updated quote." } }</code></pre>
+      </div>
+
+      <h3><span class="method post">POST</span> <code>/api/v1/leave-requests</code> and <code>/:id/review</code></h3>
+      <div class="two-col">
+        <pre><code>// Request
+{ "type": "ANNUAL", "startDate": "2026-10-16",
+  "endDate": "2026-10-19", "reason": "Planned vacation" }
+
+// 201 Created
+{ "id": "lv_k2m1", "status": "PENDING",
+  "conflicts": { "tasks": 5, "deadlines": 1, "meetings": 0 } }</code></pre>
+        <pre><code>// Review — permission leave.approve
+{ "decision": "APPROVED", "note": "Covered by Hana" }
+// 403
+{ "error": { "code": "FORBIDDEN",
+  "message": "You can't review your own leave request." } }
+// 422
+{ "error": { "code": "VALIDATION_ERROR", "message":
+  "You already have a pending or approved leave request for these dates." } }</code></pre>
+      </div>
+
+      <h3><span class="method post">POST</span> <code>/api/v1/payroll/runs/:period/approve</code></h3>
+      <div class="two-col">
+        <pre><code>// Request — permission payroll.manage (agencyos_payroll role)
+POST /api/v1/payroll/runs/2026-10/approve
+
+// 200 OK
+{ "period": "2026-10", "status": "APPROVED",
+  "approvedBy": "emp_dina", "net": "612450.00" }</code></pre>
+        <pre><code>// 409
+{ "error": { "code": "CONFLICT", "message":
+  "Approve or remove 1 pending adjustment before approving payroll." } }
+{ "error": { "code": "CONFLICT", "message":
+  "This payroll run was already approved." } }</code></pre>
+      </div>
+    </section>
+
+    <!-- ===================================================== 6. SECURITY -->
+    <section>
+      <h1 class="chapter"><span class="num">6</span>Security &amp; Access Control</h1>
+
+      <h2><span class="num">6.1</span>Access-control model</h2>
+      <ul>
+        <li><strong>Permission keys</strong> (<code>namespace.action</code>) are the only thing the UI and services check. Wildcards: <code>*</code> (Owner), <code>tasks.*</code>, <code>payroll.*</code>.</li>
+        <li><strong>Three enforcement points:</strong> navigation &amp; route guard (<code>RequirePermission</code>, same map as the sidebar), UI affordances (buttons and status options computed with shared helpers), and the service layer (<code>authorize(actorId, permission)</code> on every write). In production RLS adds a fourth, database-level backstop.</li>
+        <li><strong>Record-level rules</strong> beyond role permissions: edit rights (assignee, reviewer or manager), approval gate (<code>canSetTaskStatus</code>), no self-approval of work, leave or expenses, client scoping of files and tasks.</li>
+      </ul>
+
+      <h2><span class="num">6.2</span>Role × permission matrix</h2>
+      <p>Generated from <code>src/config/roles.js</code> using the same wildcard rules as <code>roleHasPermission()</code>. <strong>●</strong> granted, <span class="muted">·</span> not granted.</p>
+      <!--@ROLE_MATRIX-->
+
+      <h2><span class="num">6.3</span>Route protection map</h2>
+      <p>Generated from <code>src/config/navigation.js</code>. A route is reachable when the user holds <em>any</em> of the listed permissions; services re-check the specific action permission.</p>
+      <!--@ROUTE_MAP-->
+
+      <h2><span class="num">6.4</span>Data privacy rules</h2>
+      <table>
+        <thead><tr><th style="width: 46mm">Rule</th><th>Enforcement</th></tr></thead>
+        <tbody>
+          <tr><td>Salary &amp; payroll</td><td>Compensation and payroll figures require <code>salary.view</code> (Owner, HR). Regular employees never see the Compensation tab — not even their own. Finance staff have no payroll access. Server: <code>employee_compensation</code> is revoked from the app DB role.</td></tr>
+          <tr><td>Client confidentiality</td><td>Users without agency-wide permissions see only clients they have assigned tasks or campaigns for, and only those clients' files (<code>useScopedData</code>). File uploads must match the task's client; replacing another client's file is forbidden.</td></tr>
+          <tr><td>Content creators</td><td>See only assigned work and its brief/brand context unless granted wider permissions.</td></tr>
+          <tr><td>Project managers</td><td>No salary or payroll access unless explicitly granted <code>salary.view</code>.</td></tr>
+          <tr><td>Public quote links</td><td>Unguessable token; only its hash is stored; exposes a single quote; responses logged; expired quotes refused.</td></tr>
+          <tr><td>Audit trail</td><td>Every critical action (task status, approvals, assignments, emergencies, files, leave, payroll, quotes, invoices, payments, expenses, meetings) is appended to <code>activity_logs</code> with actor, entity and summary; entries are immutable.</td></tr>
+          <tr><td>Tenant isolation</td><td><code>organization_id</code> on every organization-owned record; repositories refuse updates to other organizations' records; RLS in PostgreSQL.</td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">6.5</span>Threat model summary</h2>
+      <table class="compact">
+        <thead><tr><th style="width: 46mm">Threat</th><th>Mitigation</th></tr></thead>
+        <tbody>
+          <tr><td>Privilege escalation via UI tampering</td><td>Services re-authorize every write; UI hiding is convenience only.</td></tr>
+          <tr><td>Cross-tenant data access</td><td>Tenant from token only; forced RLS; repository organization checks.</td></tr>
+          <tr><td>Credential stuffing / brute force</td><td>argon2id, lockout after failed attempts, rate limits, optional MFA.</td></tr>
+          <tr><td>Session theft</td><td>15-min access tokens, rotating refresh tokens bound to user agent, HTTP-only secure cookies, revocation table.</td></tr>
+          <tr><td>XSS / injection</td><td>React escaping, strict CSP, parameterised SQL, server-side validation of every body.</td></tr>
+          <tr><td>Malicious uploads</td><td>Extension allow-list, 2 GB limit, private bucket, signed URLs, checksum, optional AV scan.</td></tr>
+          <tr><td>Audit tampering</td><td>Append-only table, trigger, revoked grants, off-site backups.</td></tr>
+          <tr><td>Insider fraud (finance)</td><td>Separation of duties: no self-approval of expenses; payments verified before reconciliation; invoices with payments cannot be cancelled; overpayment rejected.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===================================================== 7. USE CASES -->
+    <section>
+      <h1 class="chapter"><span class="num">7</span>Use Cases &amp; User Journeys</h1>
+      <p>Each use case lists the actor, preconditions, the happy path, alternative/error flows with the exact system response, and postconditions. Screen references point to chapter 8.</p>
+
+      <h2><span class="num">7.1</span>Use-case map</h2>
+      <figure>
+        <div class="diagram medium">
+          <div class="mermaid">
+flowchart LR
+  OWN(["Owner"]) --- UC01["UC-01 Sign in"]
+  PM(["Project Manager"]) --- UC03["UC-03 Create task"]
+  PM --- UC08["UC-08 Schedule meeting"]
+  AM(["Account Manager"]) --- UC02["UC-02 Onboard client"]
+  AM --- UC05["UC-05 Review and deliver"]
+  AM --- UC06["UC-06 Request revision"]
+  AM --- UC13["UC-13 Quote to invoice"]
+  PROD(["Producer"]) --- UC04["UC-04 Execute task"]
+  PROD --- UC09["UC-09 Upload file version"]
+  EMP(["Any employee"]) --- UC10["UC-10 Attendance"]
+  EMP --- UC11["UC-11 Leave"]
+  HR(["HR"]) --- UC12["UC-12 Payroll"]
+  FIN(["Finance"]) --- UC14["UC-14 Payments"]
+  FIN --- UC15["UC-15 Expenses"]
+  CL(["Client"]) --- UC13
+  SYS(["System workers"]) --- UC07["UC-07 SLA and emergency"]
+  OWN --- UC16["UC-16 Audit review"]
+          </div>
+        </div>
+        <figcaption><strong>Figure 7.1</strong> — Actors and use cases.</figcaption>
+      </figure>
+
+      <h2><span class="num">7.2</span>Use-case specifications</h2>
+
+      <div class="usecase">
+        <h3><span class="id">UC-01</span>Sign in and land on the role dashboard</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>Any employee</td></tr>
+          <tr><th>Preconditions</th><td>Employee exists and is not INACTIVE; not signed in.</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>User opens <code>/login</code> (<code>SCR-01</code>).</li>
+            <li>Production: enters email and password; demo build: selects their account card.</li>
+            <li>System verifies credentials (argon2id), issues an access token and refresh cookie, and stores the session.</li>
+            <li>System loads the role's permissions and redirects to <code>/</code>, rendering the dashboard configured for the role (executive, operations, account, content, creative, people, personal).</li>
+            <li>Sidebar and command palette show only permitted destinations.</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>3a. Wrong credentials → <em>"Email or password is incorrect."</em> (401); failed attempts counted.</li>
+            <li>3b. Too many attempts → account locked until <code>locked_until</code> (423).</li>
+            <li>5a. User navigates directly to a forbidden route → "Restricted area" state (<code>SCR-18</code>).</li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>Session active; <code>user_accounts.last_login_at</code> updated; refresh token row created.</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-02</span>Onboard a client, project and campaign</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>Account Manager (<code>clients.manage</code>), Project Manager (<code>projects.manage</code>), campaign owner (<code>campaigns.manage</code>)</td></tr>
+          <tr><th>Preconditions</th><td>Actor signed in with the permission for each step.</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>AM opens Clients (<code>SCR-09</code>) → <em>Add client</em>; enters company, contact, contract type, retainer, billing cycle and payment terms.</li>
+            <li>System validates and creates the client with an account manager, logs <code>client.created</code>.</li>
+            <li>PM creates a project for the client (code, PM, AM, dates, budget); system logs and notifies the team.</li>
+            <li>A campaign is created with objective, platforms, budget, KPI and owner.</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>2a. Empty company name → <em>"Company name is required."</em></li>
+            <li>3a. Empty project name → <em>"Project name is required."</em>; DB rejects <code>end_date &lt; start_date</code>.</li>
+            <li>4a. Empty campaign name → <em>"Campaign name is required."</em></li>
+            <li>*a. Missing permission → 403 Forbidden; buttons are not shown.</li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>Client, project and campaign exist with <code>organization_id</code>; activity entries appended.</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-03</span>Create a task with dependencies</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>Owner, Project Manager or Account Manager (<code>tasks.create</code>)</td></tr>
+          <tr><th>Preconditions</th><td>Client exists; optional project/campaign belong to that client.</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>User clicks <em>New task</em> (<code>SCR-04</code>) and fills title, client, project, type, priority, assignee, reviewer, dependencies, due date and estimate.</li>
+            <li>System validates input, assigns a code (e.g. <code>NB-SML-115</code>) and the type's SLA.</li>
+            <li>If dependencies are open the task is locked and its due date is derived from the dependency chain; otherwise the given due date is used.</li>
+            <li>System checks the assignee's capacity, notifies the assignee and logs <code>task.created</code>.</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>2a. <em>"Title is required."</em> · <em>"Choose a client."</em> · <em>"Choose a valid task type."</em> · <em>"Choose a valid priority."</em></li>
+            <li>2b. <em>"The project doesn't belong to this client."</em> / <em>"The campaign doesn't belong to this client."</em></li>
+            <li>2c. <em>"A dependency no longer exists."</em> · <em>"A due date is required."</em> (no dependencies and no date).</li>
+            <li>4a. Assignee on leave → <em>"&lt;name&gt; is on leave and can't receive new assignments."</em></li>
+            <li>Later: adding a dependency that closes a loop → <em>"That dependency would create a circular chain."</em></li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>Task stored with <code>dueAt</code> and <code>plannedDueAt</code>; dependency rows created; assignee notified.</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-04</span>Execute a task and submit for review</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>Assignee (content creator, creative, social, performance, developer)</td></tr>
+          <tr><th>Preconditions</th><td>Task assigned to the actor and not locked by dependencies.</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>Assignee opens the task drawer (<code>SCR-05</code>) or the content workspace (<code>SCR-12</code>).</li>
+            <li>Clicks <em>Start timer</em> → status becomes IN_PROGRESS, <code>startedAt</code> recorded, a time entry opens.</li>
+            <li>Works through the checklist, writes content blocks, uploads files (UC-09), comments.</li>
+            <li>Clicks <em>Submit for review</em> → status IN_REVIEW, approval PENDING_INTERNAL, approval event SUBMITTED, reviewer notified.</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>2a. Dependencies incomplete → <em>"Locked: waiting on "&lt;task&gt;"."</em> (409 LOCKED).</li>
+            <li>4a. Assignee tries Approved / Completed / Cancelled → option not offered; API returns <em>"Only a reviewer can approve work."</em> / <em>"This deliverable needs reviewer approval before it can be completed. Submit it for review."</em> / <em>"Only a manager can cancel a task."</em></li>
+            <li>3a. Empty comment → <em>"Comment can't be empty."</em></li>
+            <li>*a. Non-assignee without manager rights → <em>"Only the assignee, reviewer or a manager can update this task."</em></li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>Task in review; actual hours updated from the timer; activity appended.</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-05</span>Internal review, client approval and delivery</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>Reviewer / Account Manager (<code>approvals.review</code>, <code>approvals.client</code>)</td></tr>
+          <tr><th>Preconditions</th><td>Task approval status PENDING_INTERNAL.</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>Reviewer opens Approvals (<code>SCR-06</code>), selects the item and inspects files and copy.</li>
+            <li>Clicks <em>Approve</em> → APPROVED (internal), event logged, assignee notified.</li>
+            <li>Clicks <em>Send to client</em> → PENDING_CLIENT, stage CLIENT_REVIEW.</li>
+            <li>Records <em>Client approved</em> → APPROVED.</li>
+            <li>Clicks <em>Mark delivered</em> → stage DELIVERED, task COMPLETED, downstream tasks unlocked and their deadlines recalculated.</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>2a. Reviewer is the assignee → <em>"You can't approve your own work."</em></li>
+            <li>2b. Not awaiting review → <em>"Only work awaiting review can be approved."</em></li>
+            <li>3a. Not internally reviewed → <em>"Only internally reviewed work can be sent to the client."</em></li>
+            <li>4a. Client requests changes → CHANGES_REQUESTED, continue with UC-06.</li>
+            <li>5a. Not approved → <em>"Only approved work can be delivered."</em> · already delivered → <em>"This deliverable was already delivered."</em> · locked dependency → <em>"Locked by incomplete dependencies."</em></li>
+            <li>Reject → requires reason: <em>"Please explain why the work is rejected."</em></li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>Approval history complete in <code>approval_events</code>; dependants recalculated; activity appended. <span class="pill ok">Verified in browser</span></td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-06</span>Request a revision</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>Reviewer / Account Manager (<code>approvals.review</code>)</td></tr>
+          <tr><th>Preconditions</th><td>Task awaiting review or approved.</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>Reviewer clicks <em>Request revision</em> (<code>SCR-07</code>).</li>
+            <li>Chooses a reason, writes a comment, sets priority (defaults to the task's priority) and a new deadline; source INTERNAL or CLIENT.</li>
+            <li>System creates revision #n, sets status REVISION / CHANGES_REQUESTED, moves the due date, resets SLA warnings and notifies the assignee.</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>2a. <em>"Reason and comment are required for a revision."</em></li>
+            <li>2b. <em>"A revision deadline is required."</em> · <em>"The revision deadline must be in the future."</em></li>
+            <li>1a. Wrong state → state-guard error from <code>approval.service.js</code>.</li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td><code>revisions</code> row with number, reason, deadline; <code>revision_count</code> incremented; revision rate feeds performance.</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-07</span>SLA warning and automatic emergency escalation</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>System (SLA worker, every 30 s); managers with <code>tasks.emergency</code> for manual escalation</td></tr>
+          <tr><th>Preconditions</th><td>Open task with a due date.</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>Worker evaluates remaining time for every open task.</li>
+            <li>At 4h, 2h and 1h before due it sends one warning per threshold (recorded in <code>sla_log</code>).</li>
+            <li>When past due it flags the task overdue and notifies the assignee, AM and PM.</li>
+            <li>When more than 2h overdue it escalates to EMERGENCY: pinned, priority EMERGENCY, notifications on in-app, email and WhatsApp; shown on every manager dashboard (<code>SCR-03</code>).</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>2a. Warning already sent → no duplicate.</li>
+            <li>4a. Manager escalates manually via <em>Escalate</em> → same effects; cleared manually when resolved.</li>
+            <li>*a. Task completed meanwhile → skipped.</li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>Warnings, overdue and emergency recorded; activity appended (<code>task.emergency</code>).</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-08</span>Schedule a meeting with conflict detection</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>Owner, PM, AM (<code>meetings.schedule</code>)</td></tr>
+          <tr><th>Preconditions</th><td>Attendees exist.</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>Organiser opens <em>Create → Meeting</em>, enters title, type, time, attendees, client/project.</li>
+            <li>System previews conflicts against attendees' meetings, deadlines, approved leave and holidays.</li>
+            <li>No conflicts → meeting saved, attendees notified, activity logged.</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>1a. <em>"Meeting title is required."</em> · <em>"End time must be after start time."</em> · <em>"Add at least one attendee."</em></li>
+            <li>2a. Conflicts found → list shown; organiser may change time or choose <em>Schedule anyway</em> (stored with <code>overrode_conflicts = true</code> and logged "despite n conflict(s)").</li>
+            <li>Cancel → only the organiser or a scheduler; attendees notified.</li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>Meeting and attendee rows; calendar updated (<code>SCR-08</code>).</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-09</span>Upload a deliverable file version</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>Task assignee, or user with <code>files.upload</code> + <code>tasks.manage</code></td></tr>
+          <tr><th>Preconditions</th><td>Task belongs to the selected client.</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>User drops a file on the task's Files tab.</li>
+            <li>System validates type and size and client ownership.</li>
+            <li>If a file with the same base name and kind exists on the task, a new version (v2, v3…) is added; otherwise a new file is created.</li>
+            <li>Reviewer can mark the latest version <em>final</em>.</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>2a. <em>"Unsupported file type. Allowed: PSD, AI, FIG, PNG, JPG, SVG, MP4, MOV, PDF, ZIP, DOCX."</em></li>
+            <li>2b. <em>"File exceeds the 2 GB upload limit."</em> · <em>"Choose a client for this file."</em></li>
+            <li>2c. <em>"This task belongs to a different client."</em> · <em>"Only the assignee or a task manager can upload files here."</em> · <em>"That file belongs to a different client."</em></li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>File/version stored (private storage, signed URLs); <code>file.uploaded</code> / <code>file.version</code> logged.</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-10</span>Daily attendance</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>Any employee (<code>attendance.self</code>)</td></tr>
+          <tr><th>Preconditions</th><td>Working day.</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>Employee clicks <em>Check in</em> (<code>SCR-15</code>) and chooses office or remote.</li>
+            <li>System records the time; marks LATE when more than 15 minutes after 09:00.</li>
+            <li>At day end the employee checks out; early-leave and overtime minutes are computed.</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>1a. <em>"Choose office or remote."</em> · <em>"You're already checked in today."</em></li>
+            <li>3a. <em>"You haven't checked in today."</em> · <em>"You're already checked out."</em></li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>One <code>attendance_records</code> row per employee per day (UNIQUE); overtime feeds payroll.</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-11</span>Request and review leave</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>Employee (<code>leave.request</code>); HR/Owner (<code>leave.approve</code>)</td></tr>
+          <tr><th>Preconditions</th><td>Employee signed in.</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>Employee submits type, dates and reason.</li>
+            <li>System computes conflicts (tasks due, deadlines, meetings in range) and notifies approvers.</li>
+            <li>HR reviews in Leave (<code>SCR-16</code>) seeing live conflicts and approves or rejects with a note.</li>
+            <li>On approval the employee's status becomes ON_LEAVE during the period (synced by the worker); new assignments are blocked.</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>1a. <em>"Start and end dates are required."</em> · <em>"End date must be on or after the start date."</em> · <em>"Choose a leave type."</em></li>
+            <li>1b. <em>"You already have a pending or approved leave request for these dates."</em></li>
+            <li>3a. <em>"You can't review your own leave request."</em> · <em>"This request was already reviewed."</em> · <em>"Unknown decision."</em></li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>Request reviewed with reviewer and timestamp; unpaid leave feeds payroll.</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-12</span>Run monthly payroll</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>HR / Owner (<code>payroll.manage</code>, <code>salary.view</code>)</td></tr>
+          <tr><th>Preconditions</th><td>Payroll run for the period is DRAFT.</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>HR opens Payroll (<code>SCR-17</code>); lines are computed from base salary, attendance overtime and approved leave.</li>
+            <li>HR adds adjustments (bonus, deduction, penalty, overtime, unpaid leave) and approves each.</li>
+            <li>HR approves the run → status APPROVED; the period is locked.</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>2a. <em>"Choose an employee."</em> · <em>"Amount must be greater than zero."</em></li>
+            <li>2b. Period not DRAFT → <em>"Payroll for 2026-10 is approved and can no longer be changed."</em> (also enforced by DB trigger).</li>
+            <li>3a. Pending adjustments → <em>"Approve or remove n pending adjustment(s) before approving payroll."</em> · already approved → <em>"This payroll run was already approved."</em></li>
+            <li>*a. User without <code>salary.view</code> → "Restricted area" (<code>SCR-18</code>).</li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>Approved run with approver; adjustments immutable; activity appended.</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-13</span>Quote → client response → invoice</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>Account Manager / Finance (<code>quotes.manage</code>, <code>invoices.manage</code>); Client (no account)</td></tr>
+          <tr><th>Preconditions</th><td>Client exists.</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>AM creates a quote with line items, discounts and tax (<code>SCR-19</code>) and sends it; a secure link is generated.</li>
+            <li>Client opens the link (<code>SCR-20</code>), reviews and clicks <em>Approve quote</em>.</li>
+            <li>System records the response, notifies the AM and logs it.</li>
+            <li>Finance converts the approved quote to an invoice (status CONVERTED) and sends it.</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>1a. <em>"Quote title is required."</em> · <em>"Add at least one line item."</em> · <em>"Every line item needs a service name."</em> · <em>"Quantity and unit price must be positive."</em> · <em>"Discount must be between 0 and 100%."</em></li>
+            <li>2a. Invalid link → <em>"This quote link is invalid or has expired."</em> · past <code>valid_until</code> → <em>"This quote has expired. Please ask the agency for an updated quote."</em></li>
+            <li>2b. Request changes / decline without a note → <em>"Please add a short note for the agency."</em>; AM revises and re-sends (<em>"Only draft quotes or quotes with requested changes can be sent."</em>).</li>
+            <li>4a. <em>"Only approved quotes can be converted to invoices."</em></li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>Quote CONVERTED with <code>invoice_id</code>; invoice SENT; activity appended (actor NULL for the client response).</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-14</span>Record, verify and reconcile a payment</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>Finance / HR / Owner (<code>payments.reconcile</code>)</td></tr>
+          <tr><th>Preconditions</th><td>Invoice is SENT, PARTIALLY_PAID or OVERDUE.</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>Finance clicks <em>Record payment</em> (<code>SCR-22</code>), selects the invoice, amount, method, reference and date.</li>
+            <li>Payment saved as PENDING; finance verifies it against the bank → VERIFIED (now counts toward the balance).</li>
+            <li>Finance reconciles → RECONCILED; invoice status derived as PARTIALLY_PAID or PAID.</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>1a. <em>"Payment amount must be greater than zero."</em> · <em>"A transaction reference is required."</em></li>
+            <li>1b. <em>"Payments can only be recorded against sent invoices."</em></li>
+            <li>1c. <em>"Amount exceeds the outstanding balance of EGP …"</em> (also blocked by the form's max value). <span class="pill ok">Verified in browser</span></li>
+            <li>2a. Reject with reason (<em>"Add a reason for rejecting this payment."</em>); rejected payments never count.</li>
+            <li>2b. <em>"This payment is already reconciled."</em> / <em>"…already rejected."</em></li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>Payment trail with verifier and reconciler; receivables updated.</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-15</span>Submit and review an expense</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>Finance / HR / Owner (<code>expenses.manage</code>)</td></tr>
+          <tr><th>Preconditions</th><td>—</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>User submits an expense (category, description, vendor, amount, date, project/client) (<code>SCR-23</code>).</li>
+            <li>A different authorised user approves or rejects it.</li>
+            <li>Approved expenses feed project/client profitability (<code>SCR-24</code>).</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>1a. <em>"Description is required."</em> · <em>"Amount must be greater than zero."</em></li>
+            <li>2a. <em>"You can't approve or reject your own expense."</em> (also a DB CHECK) · <em>"This expense was already reviewed."</em> · <em>"Unknown decision."</em></li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>Expense reviewed with reviewer and time; margins recalculated.</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="usecase">
+        <h3><span class="id">UC-16</span>Review the audit trail</h3>
+        <table><tbody>
+          <tr><th>Actor</th><td>Owner, PM, AM, HR (<code>activity.view</code>)</td></tr>
+          <tr><th>Preconditions</th><td>—</td></tr>
+          <tr><th>Primary flow</th><td><ol>
+            <li>User opens Activity (<code>SCR-25</code>) or a record's Activity tab.</li>
+            <li>Filters by entity, actor or period and reads who did what and when.</li>
+          </ol></td></tr>
+          <tr><th>Alternative / error flows</th><td><ul>
+            <li>1a. No permission → route hidden and guarded.</li>
+            <li>*a. Any attempt to modify an entry → rejected (frozen object in app; trigger <em>"activity_logs is append-only"</em> in DB).</li>
+          </ul></td></tr>
+          <tr><th>Postconditions</th><td>None — read-only.</td></tr>
+        </tbody></table>
+      </div>
+
+      <h2><span class="num">7.3</span>Key journey — deliverable from brief to delivery</h2>
+      <figure>
+        <div class="diagram">
+          <div class="mermaid">
+sequenceDiagram
+  autonumber
+  actor PM as Project Manager
+  actor C as Copywriter
+  actor AM as Account Manager
+  actor CL as Client
+  participant S as {{BRAND_NAME}}
+  PM->>S: Create task (type, SLA, deps, assignee)
+  S-->>C: Notification: new assignment
+  C->>S: Start timer, write copy, upload v1
+  C->>S: Submit for review
+  S-->>AM: Approval required
+  AM->>S: Request revision (reason, deadline)
+  S-->>C: Revision #1 requested
+  C->>S: Upload v2, resubmit
+  AM->>S: Approve, then send to client
+  CL->>AM: Feedback: approved
+  AM->>S: Record client approval, mark delivered
+  S->>S: Unlock dependants, recalculate deadlines
+  S-->>PM: Downstream tasks ready
+          </div>
+        </div>
+        <figcaption><strong>Figure 7.2</strong> — Deliverable lifecycle across roles.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ===================================================== 8. SCREENS -->
+    <section>
+      <h1 class="chapter"><span class="num">8</span>Screen-by-Screen Walkthrough</h1>
+      <p>Screens were captured from the running application at 1440 × 900 (mobile at 390 × 844), signed in as the listed user, by <code>docs/build/capture-screenshots.mjs</code>. Numbered markers on each screenshot correspond to the table below it.</p>
+      <!--@SCREEN_INDEX-->
+      <!--@SCREENS-->
+    </section>
+
+    <!-- ===================================================== 9. NFR -->
+    <section>
+      <h1 class="chapter"><span class="num">9</span>Non-Functional &amp; Security Requirements</h1>
+
+      <h2><span class="num">9.1</span>Security</h2>
+      <table>
+        <thead><tr><th style="width: 12mm">ID</th><th>Requirement</th><th style="width: 24mm">Status</th></tr></thead>
+        <tbody>
+          <tr><td>SEC-1</td><td>Authentication with argon2id password hashes, 15-minute JWT access tokens (EdDSA), rotating refresh tokens stored hashed, optional TOTP MFA, lockout after 5 failed attempts.</td><td><span class="pill target">Target</span></td></tr>
+          <tr><td>SEC-2</td><td>Encryption in transit: TLS 1.2+ everywhere, HSTS (1 year, preload).</td><td><span class="pill target">Target</span></td></tr>
+          <tr><td>SEC-3</td><td>Encryption at rest: AES-256 for database volumes, backups and object storage; secrets in a managed vault.</td><td><span class="pill target">Target</span></td></tr>
+          <tr><td>SEC-4</td><td>RBAC permission check on every sensitive action in the service layer.</td><td><span class="pill ok">Implemented</span></td></tr>
+          <tr><td>SEC-5</td><td>Tenant isolation by <code>organization_id</code> with forced RLS.</td><td><span class="pill ok">Schema ready</span></td></tr>
+          <tr><td>SEC-6</td><td>Salary visible only with <code>salary.view</code>; compensation table revoked from the app role.</td><td><span class="pill ok">Implemented</span></td></tr>
+          <tr><td>SEC-7</td><td>Immutable audit log of critical actions.</td><td><span class="pill ok">Implemented</span></td></tr>
+          <tr><td>SEC-8</td><td>Security headers: CSP (no inline scripts), X-Content-Type-Options, Referrer-Policy, frame-ancestors none.</td><td><span class="pill target">Target</span></td></tr>
+          <tr><td>SEC-9</td><td>OWASP ASVS L2 review before go-live; dependency scanning in CI.</td><td><span class="pill target">Target</span></td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">9.2</span>Performance &amp; scalability</h2>
+      <table>
+        <thead><tr><th style="width: 12mm">ID</th><th>Target</th></tr></thead>
+        <tbody>
+          <tr><td>PERF-1</td><td>First contentful paint &lt; 1.5 s and full page load &lt; 2 s on a 4G connection (lazy-loaded routes, code-split per module).</td></tr>
+          <tr><td>PERF-2</td><td>API p95 latency &lt; 300 ms for reads, &lt; 500 ms for writes at nominal load.</td></tr>
+          <tr><td>PERF-3</td><td>500 concurrent active sessions per organization; 50 organizations per cluster at launch; horizontal API scaling behind the load balancer.</td></tr>
+          <tr><td>PERF-4</td><td>SLA sweep completes in &lt; 5 s for 50,000 open tasks (partial index <code>tasks_assignee_open_idx</code>).</td></tr>
+          <tr><td>PERF-5</td><td>Realtime updates delivered to connected clients within 2 s of the write.</td></tr>
+          <tr><td>PERF-6</td><td>UI animations limited to <code>transform</code>/<code>opacity</code>; <code>prefers-reduced-motion</code> respected.</td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">9.3</span>Availability, backup &amp; recovery</h2>
+      <table class="kv">
+        <tbody>
+          <tr><th>Availability</th><td>99.9% monthly for the API and web app (excluding announced maintenance).</td></tr>
+          <tr><th>Backups</th><td>Continuous WAL archiving (point-in-time recovery) + nightly full base backup at 02:00 Africa/Cairo; object storage versioning enabled.</td></tr>
+          <tr><th>Retention</th><td>Daily backups 35 days, monthly snapshots 12 months; activity logs retained 7 years (finance and payroll compliance).</td></tr>
+          <tr><th>Recovery point objective (RPO)</th><td>≤ 5 minutes.</td></tr>
+          <tr><th>Recovery time objective (RTO)</th><td>≤ 1 hour for a full regional restore.</td></tr>
+          <tr><th>Disaster recovery</th><td>Encrypted backups replicated to a second region; quarterly restore drill with documented results.</td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">9.4</span>Usability, accessibility &amp; compatibility</h2>
+      <ul>
+        <li>Responsive layouts verified on desktop (1440 px), tablet and mobile (390 px) (<code>SCR-28</code>).</li>
+        <li>Semantic HTML; buttons and links for every interaction; labelled form controls; ARIA for menus, tabs, dialogs and live toasts; visible focus; WCAG 2.1 AA contrast on the dark theme.</li>
+        <li>Loading, error and empty states on every major screen.</li>
+        <li>Keyboard-first command palette (⌘K / Ctrl+K).</li>
+        <li>Supported browsers: last two versions of Chrome, Edge, Firefox and Safari (desktop and mobile).</li>
+      </ul>
+
+      <h2><span class="num">9.5</span>Maintainability &amp; observability</h2>
+      <ul>
+        <li>Modular page → section → component structure; one CSS file per section; global tokens in <code>styles/variables.css</code>.</li>
+        <li>Business rules centralised in services and pure engines with unit tests; configuration in <code>src/config</code>.</li>
+        <li>CI gates: unused-import check, unit tests, production build.</li>
+        <li>Production: structured JSON logs with <code>requestId</code>, metrics (latency, error rate, queue depth, SLA sweep duration), tracing, alerting on error budget burn.</li>
+      </ul>
+    </section>
+
+    <!-- ===================================================== 10. TESTING -->
+    <section>
+      <h1 class="chapter"><span class="num">10</span>Testing &amp; Quality Assurance</h1>
+
+      <h2><span class="num">10.1</span>Automated test suites</h2>
+      <div class="stat-row">
+        <div class="stat"><b>{{TEST_COUNT}}</b><span>automated tests</span></div>
+        <div class="stat"><b>{{ENGINE_TEST_COUNT}}</b><span>engine tests</span></div>
+        <div class="stat"><b>{{SERVICE_TEST_COUNT}}</b><span>service tests</span></div>
+        <div class="stat"><b>100%</b><span>passing at release</span></div>
+      </div>
+      <table>
+        <thead><tr><th style="width: 62mm">Suite</th><th>Coverage</th></tr></thead>
+        <tbody>
+          <tr><td><code>src/services/engines/engines.test.js</code></td><td>Dependency locks and cycles, dynamic deadline recalculation, SLA state, capacity bands, meeting/leave conflicts, payroll formula, invoice totals and balances, profitability, performance.</td></tr>
+          <tr><td><code>src/services/services.test.js</code></td><td>RBAC and tenancy (frozen activity entries); client/project/campaign creation; task validation, assignment, edit rights; dependency lock, cycle and deadline recalculation; approval gate; emergencies and timers; SLA worker thresholds without duplicates, overdue and escalation; approval state guards, revisions, client review to delivery; file client scoping and versions; meeting conflicts and override; attendance; leave conflicts, self-review and on-leave sync; payroll lock; quote → invoice → payments, expired quotes, rejected payments, reminders; expense separation of duties; notifications.</td></tr>
+        </tbody>
+      </table>
+      <pre><code>npm test                                  # vitest run → {{TEST_COUNT}} passed
+node scripts/check-unused-imports.mjs src # static import check
+npx vite build                            # production build</code></pre>
+
+      <h2><span class="num">10.2</span>Manual browser verification (release {{VERSION}})</h2>
+      <table>
+        <thead><tr><th style="width: 70mm">Scenario</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>PM creates task for copywriter</td><td><span class="pill ok">Pass</span> Task created with code, SLA and notification.</td></tr>
+          <tr><td>Assignee status options</td><td><span class="pill ok">Pass</span> Approved / Completed / Cancelled not offered; Complete button hidden.</td></tr>
+          <tr><td>Timer → submit for review</td><td><span class="pill ok">Pass</span> IN_PROGRESS then IN_REVIEW, reviewer notified.</td></tr>
+          <tr><td>AM approves → sends to client → client approved → delivered</td><td><span class="pill ok">Pass</span> Every transition recorded in approval history.</td></tr>
+          <tr><td>Copywriter opens Payroll / Invoices</td><td><span class="pill ok">Pass</span> Restricted area.</td></tr>
+          <tr><td>Finance sidebar</td><td><span class="pill ok">Pass</span> No Payroll entry; finance pages available.</td></tr>
+          <tr><td>HR opens Payroll</td><td><span class="pill ok">Pass</span> Draft run with lines and adjustments.</td></tr>
+          <tr><td>Overpayment attempt</td><td><span class="pill ok">Pass</span> Blocked by form maximum and by the service.</td></tr>
+          <tr><td>Reset demo data</td><td><span class="pill ok">Pass</span> Seed restored.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===================================================== 11. OPERATIONS -->
+    <section>
+      <h1 class="chapter"><span class="num">11</span>Deployment &amp; Operations</h1>
+
+      <h2><span class="num">11.1</span>Environments</h2>
+      <table>
+        <thead><tr><th style="width: 28mm">Environment</th><th>Purpose</th><th style="width: 56mm">Data</th></tr></thead>
+        <tbody>
+          <tr><td>Local</td><td>Development (<code>npm run dev</code>, port 5173).</td><td>Seeded demo organization in localStorage.</td></tr>
+          <tr><td>Staging</td><td>Release candidate testing, UAT with the agency.</td><td>Anonymised copy of production.</td></tr>
+          <tr><td>Production</td><td>Live agencies.</td><td>Real tenant data, PITR backups.</td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">11.2</span>CI/CD pipeline</h2>
+      <figure>
+        <div class="diagram">
+          <div class="mermaid">
+flowchart LR
+  A["Push / PR"] --> B["Install"] --> C["Unused-import check"] --> D["Unit tests"] --> E["Production build"] --> F["Docker image"]
+  F --> G["Deploy to staging"] --> H["Smoke tests + UAT"] --> I{"Approve release"}
+  I -- yes --> J["DB migration (transactional)"] --> K["Rolling deploy to production"] --> L["Health checks + monitoring"]
+  I -- no --> X["Fix and re-run"]
+          </div>
+        </div>
+        <figcaption><strong>Figure 11.1</strong> — Delivery pipeline.</figcaption>
+      </figure>
+
+      <h2><span class="num">11.3</span>Configuration &amp; secrets</h2>
+      <table class="compact">
+        <thead><tr><th style="width: 56mm">Variable</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>DATABASE_URL</code></td><td>PostgreSQL connection as <code>agencyos_app</code>.</td></tr>
+          <tr><td><code>PAYROLL_DATABASE_URL</code></td><td>Connection as <code>agencyos_payroll</code> (payroll service only).</td></tr>
+          <tr><td><code>JWT_PRIVATE_KEY</code> / <code>JWT_PUBLIC_KEY</code></td><td>Access-token signing keys (rotated quarterly).</td></tr>
+          <tr><td><code>REDIS_URL</code></td><td>Queues and cache.</td></tr>
+          <tr><td><code>S3_BUCKET</code>, <code>S3_REGION</code></td><td>Private file storage.</td></tr>
+          <tr><td><code>SMTP_URL</code>, <code>WHATSAPP_TOKEN</code></td><td>Notification channels.</td></tr>
+          <tr><td><code>APP_ORIGIN</code></td><td>Allowed CORS origin and share-link base URL.</td></tr>
+        </tbody>
+      </table>
+
+      <h2><span class="num">11.4</span>Operational runbook</h2>
+      <ul>
+        <li><strong>Worker backlog:</strong> alert when the SLA sweep exceeds 10 s or queue depth exceeds 1,000; scale workers horizontally.</li>
+        <li><strong>Failed notifications:</strong> retried with exponential backoff (5 attempts) then dead-lettered and surfaced in-app.</li>
+        <li><strong>Payroll correction after approval:</strong> create an adjustment in the next period; approved periods are never edited.</li>
+        <li><strong>Restore:</strong> PITR to a new instance, verify row counts and latest activity timestamp, switch the connection string.</li>
+        <li><strong>Demo reset (local):</strong> user menu → <em>Reset demo data</em>.</li>
+      </ul>
+    </section>
+
+    <!-- ===================================================== APPENDICES -->
+    <section>
+      <h1 class="chapter" id="appendix-a">Appendix A — Complete Repository Path Index</h1>
+      <p>Every file in <code>{{REPO_PATH}}</code> (excluding <code>node_modules</code>, <code>dist</code>, <code>.git</code> and build caches), generated at build time. {{FILE_COUNT}} files.</p>
+      <!--@REPO_TREE-->
+    </section>
+
+    <section>
+      <h1 class="chapter">Appendix B — Regenerating This Document</h1>
+      <p>The documentation lives in <code>{{REPO_PATH}}/docs</code>:</p>
+      <table>
+        <thead><tr><th style="width: 72mm">Path</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>docs/{{PDF_NAME}}</code></td><td>This document.</td></tr>
+          <tr><td><code>docs/source/document.html</code></td><td>Hand-written content with placeholders for generated sections.</td></tr>
+          <tr><td><code>docs/source/document.css</code></td><td>Print stylesheet (A4, running headers, page numbers).</td></tr>
+          <tr><td><code>docs/screenshots/</code></td><td>Annotated screenshots and <code>manifest.json</code> (marker numbering).</td></tr>
+          <tr><td><code>docs/build/screens.mjs</code></td><td>Screen catalogue: user, route, actions, callouts.</td></tr>
+          <tr><td><code>docs/build/capture-screenshots.mjs</code></td><td>Starts a temporary Vite server, signs in as each role, captures and annotates screens, stops the server.</td></tr>
+          <tr><td><code>docs/build/build-pdf.mjs</code></td><td>Loads config through Vite, parses <code>schema.sql</code>, generates tables/ERDs/tree, renders with Mermaid + Paged.js in Chrome, writes the PDF.</td></tr>
+        </tbody>
+      </table>
+      <pre><code>cd "{{REPO_PATH}}/docs/build"
+npm install              # puppeteer-core, mermaid, pagedjs, fonts
+npm run screenshots      # optional — refresh screenshots (≈ 4 min)
+npm run pdf              # build docs/{{PDF_NAME}}
+# CHROME_PATH=/path/to/chrome npm run pdf   (if Chrome is not in /Applications)</code></pre>
+      <p class="muted small">End of document.</p>
+    </section>
+  </body>
+</html>

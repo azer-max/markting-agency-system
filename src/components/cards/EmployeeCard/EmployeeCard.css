@@ -1,0 +1,42 @@
+.employee-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.employee-card__name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.employee-card__name .subtle {
+  font-size: var(--text-xs);
+}
+.employee-card__role {
+  font-size: var(--text-2xs);
+  color: var(--color-primary);
+}
+.employee-card__capacity {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.employee-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+}
+.employee-card__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+.employee-card__stats dt {
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+}
+.employee-card__stats dd {
+  margin: 0;
+  font-weight: 600;
+}

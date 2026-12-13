@@ -1,0 +1,28 @@
+.perf-panel {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.perf-panel > li + li {
+  border-top: var(--border-width) solid var(--color-border);
+}
+.perf-panel__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  transition: background var(--transition-fast);
+}
+.perf-panel__row:hover {
+  background: var(--color-row-hover);
+}
+.perf-panel__name {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+.perf-panel__name .subtle {
+  font-size: var(--text-2xs);
+}

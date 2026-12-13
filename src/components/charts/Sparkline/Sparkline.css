@@ -1,0 +1,15 @@
+.sparkline {
+  flex-shrink: 0;
+  overflow: visible;
+}
+.sparkline__line {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.sparkline__area {
+  fill: color-mix(in srgb, var(--tone) 14%, transparent);
+  stroke: none;
+}

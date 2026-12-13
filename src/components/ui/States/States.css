@@ -1,0 +1,55 @@
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
+.state--compact {
+  padding: var(--space-5) var(--space-3);
+}
+.state__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 4px;
+  border-radius: var(--radius);
+  background: var(--color-surface-elevated);
+  border: var(--border-width) solid var(--color-border);
+  color: var(--color-text-muted);
+}
+.state--compact .state__icon {
+  width: 30px;
+  height: 30px;
+}
+.state--error .state__icon {
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 35%, transparent);
+}
+.state__title {
+  font-weight: 600;
+}
+.state__description {
+  max-width: 420px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+.state__action {
+  margin-top: var(--space-2);
+}
+
+.skeleton {
+  display: block;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--color-surface-elevated) 0, var(--color-surface-hover) 40px, var(--color-surface-elevated) 80px);
+  background-size: 200px 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+.state-loading {
+  display: grid;
+  gap: 12px;
+  padding: var(--space-4);
+}

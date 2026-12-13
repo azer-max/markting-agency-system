@@ -1,0 +1,25 @@
+.check-in {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.check-in__prompt {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.check-in__times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+}
+.check-in__times dt {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.check-in__times dd {
+  margin: 2px 0 0;
+  font-size: var(--text-md);
+}

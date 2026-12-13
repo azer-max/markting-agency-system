@@ -1,0 +1,40 @@
+.progress {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-surface-elevated);
+}
+.progress--md { height: 6px; }
+.progress--sm { height: 4px; }
+.progress__fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: var(--tone);
+  border-radius: inherit;
+  transition: transform var(--transition-slow);
+}
+
+.progress-ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.progress-ring svg {
+  position: absolute;
+  inset: 0;
+}
+.progress-ring__track {
+  stroke: var(--color-surface-elevated);
+}
+.progress-ring__value {
+  stroke: var(--tone);
+  transition: stroke-dashoffset var(--transition-slow);
+}
+.progress-ring__label {
+  position: relative;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

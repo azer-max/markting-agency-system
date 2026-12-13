@@ -1,0 +1,128 @@
+.dt-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.dt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-base);
+}
+.dt th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 34px;
+  padding: 0 12px;
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.dt td {
+  height: 42px;
+  padding: 6px 12px;
+  border-bottom: var(--border-width) solid var(--color-border);
+  vertical-align: middle;
+}
+.dt--dense td {
+  height: 36px;
+  padding: 4px 12px;
+}
+.dt tbody tr:last-child td {
+  border-bottom: none;
+}
+.dt-row--clickable {
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.dt-row--clickable:hover,
+.dt-row--clickable:focus-visible {
+  background: var(--color-row-hover);
+  outline: none;
+}
+.dt-row--emergency {
+  background: var(--color-emergency-soft);
+  box-shadow: inset 3px 0 0 var(--color-emergency);
+}
+.dt-row--danger {
+  box-shadow: inset 3px 0 0 var(--color-danger);
+}
+.dt-row--warning {
+  box-shadow: inset 3px 0 0 var(--color-warning);
+}
+.dt__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+.dt__sort:hover {
+  color: var(--color-text-primary);
+}
+
+/* Mobile cards */
+.dt-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--color-border);
+}
+.dt-card {
+  background: var(--color-surface);
+}
+.dt-card__button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+}
+.dt-card__title {
+  padding: 10px 12px 4px;
+  font-weight: 500;
+}
+.dt-card__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+  padding: 4px 12px 12px;
+}
+.dt-card__field dt {
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+.dt-card__field dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dt-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+  font-size: var(--text-xs);
+}

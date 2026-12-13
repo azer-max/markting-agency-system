@@ -1,0 +1,97 @@
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 52px;
+}
+.bar-chart__plot {
+  position: relative;
+}
+.bar-chart__grid {
+  position: absolute;
+  inset: 0;
+}
+.bar-chart__gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: var(--border-width) dashed var(--color-border);
+}
+.bar-chart__gridline span {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: -7px;
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.bar-chart__groups {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 6%;
+  padding: 0 2%;
+}
+.bar-chart__group {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  height: 100%;
+}
+.bar-chart__group--stacked {
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 1px;
+}
+.bar-chart__bar {
+  flex: 1;
+  max-width: 28px;
+  min-height: 1px;
+  border-radius: 3px 3px 0 0;
+  transition: height var(--transition-slow), opacity var(--transition-fast);
+}
+.bar-chart__group--stacked .bar-chart__bar {
+  flex: none;
+  max-width: none;
+  border-radius: 1px;
+}
+.bar-chart__bar:hover {
+  opacity: 0.8;
+}
+.bar-chart__labels {
+  display: flex;
+  gap: 6%;
+  padding: 0 2%;
+}
+.bar-chart__labels span {
+  flex: 1;
+  text-align: center;
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+.bar-chart__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.bar-chart__legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}

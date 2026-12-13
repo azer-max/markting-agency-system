@@ -1,0 +1,14 @@
+node_modules
+dist
+docs/build/.cache
+*.local
+.DS_Store
+*.tsbuildinfo
+
+# macOS AppleDouble
+._*
+.DS_Store
+
+.env
+.env.*
+*.tar.gz

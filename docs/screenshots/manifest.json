@@ -1,0 +1,523 @@
+{
+  "capturedAt": "2026-10-06T21:42:56.932Z",
+  "screens": [
+    {
+      "id": "SCR-01",
+      "file": "scr-01-login.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        },
+        {
+          "index": 2,
+          "found": true,
+          "number": 3
+        }
+      ]
+    },
+    {
+      "id": "SCR-02",
+      "file": "scr-02-executive-dashboard.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        },
+        {
+          "index": 2,
+          "found": true,
+          "number": 3
+        },
+        {
+          "index": 3,
+          "found": true,
+          "number": 4
+        }
+      ]
+    },
+    {
+      "id": "SCR-03",
+      "file": "scr-03-operations-dashboard.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        },
+        {
+          "index": 2,
+          "found": true,
+          "number": 3
+        },
+        {
+          "index": 3,
+          "found": true,
+          "number": 4
+        }
+      ]
+    },
+    {
+      "id": "SCR-04",
+      "file": "scr-04-tasks.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        },
+        {
+          "index": 2,
+          "found": true,
+          "number": 3
+        },
+        {
+          "index": 3,
+          "found": true,
+          "number": 4
+        }
+      ]
+    },
+    {
+      "id": "SCR-05",
+      "file": "scr-05-task-drawer.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        },
+        {
+          "index": 2,
+          "found": true,
+          "number": 3
+        },
+        {
+          "index": 3,
+          "found": true,
+          "number": 4
+        }
+      ]
+    },
+    {
+      "id": "SCR-06",
+      "file": "scr-06-approvals.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        },
+        {
+          "index": 2,
+          "found": true,
+          "number": 3
+        }
+      ]
+    },
+    {
+      "id": "SCR-07",
+      "file": "scr-07-revision.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        },
+        {
+          "index": 2,
+          "found": true,
+          "number": 3
+        }
+      ]
+    },
+    {
+      "id": "SCR-08",
+      "file": "scr-08-calendar.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-09",
+      "file": "scr-09-clients.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        },
+        {
+          "index": 2,
+          "found": true,
+          "number": 3
+        }
+      ]
+    },
+    {
+      "id": "SCR-10",
+      "file": "scr-10-client-detail.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-11",
+      "file": "scr-11-project-detail.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-12",
+      "file": "scr-12-content-workspace.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        },
+        {
+          "index": 2,
+          "found": true,
+          "number": 3
+        }
+      ]
+    },
+    {
+      "id": "SCR-13",
+      "file": "scr-13-producer-dashboard.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-14",
+      "file": "scr-14-team.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-15",
+      "file": "scr-15-attendance.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-16",
+      "file": "scr-16-leave.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        },
+        {
+          "index": 2,
+          "found": true,
+          "number": 3
+        }
+      ]
+    },
+    {
+      "id": "SCR-17",
+      "file": "scr-17-payroll.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-18",
+      "file": "scr-18-restricted.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        }
+      ]
+    },
+    {
+      "id": "SCR-19",
+      "file": "scr-19-quotes.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        },
+        {
+          "index": 2,
+          "found": true,
+          "number": 3
+        }
+      ]
+    },
+    {
+      "id": "SCR-20",
+      "file": "scr-20-public-quote.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-21",
+      "file": "scr-21-invoices.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-22",
+      "file": "scr-22-payments.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-23",
+      "file": "scr-23-expenses.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-24",
+      "file": "scr-24-profitability.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-25",
+      "file": "scr-25-activity.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-26",
+      "file": "scr-26-roles-matrix.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-27",
+      "file": "scr-27-command-palette.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    },
+    {
+      "id": "SCR-28",
+      "file": "scr-28-mobile.png",
+      "placed": [
+        {
+          "index": 0,
+          "found": true,
+          "number": 1
+        },
+        {
+          "index": 1,
+          "found": true,
+          "number": 2
+        }
+      ]
+    }
+  ]
+}

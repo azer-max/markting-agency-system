@@ -1,0 +1,92 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.panel--emergency {
+  border-color: color-mix(in srgb, var(--color-emergency) 55%, transparent);
+  background: linear-gradient(180deg, var(--color-emergency-soft), var(--color-surface) 120px);
+}
+
+.panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 10px var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.panel__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.panel__icon {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+.panel--emergency .panel__icon {
+  color: var(--color-emergency);
+}
+.panel__title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.panel__subtitle {
+  margin-top: 1px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.panel__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+.panel__link {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+.panel__link:hover {
+  color: var(--color-primary);
+}
+
+.panel__body {
+  padding: var(--space-4);
+  min-width: 0;
+}
+.panel__body--flush {
+  padding: 0;
+}
+
+.deflist {
+  display: grid;
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+}
+.deflist--cols-1 { grid-template-columns: 1fr; }
+.deflist--cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.deflist--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.deflist__item dt {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-bottom: 2px;
+}
+.deflist__item dd {
+  margin: 0;
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .deflist--cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel__header { padding: 10px var(--space-3); }
+  .panel__body { padding: var(--space-3); }
+  .panel__body--flush { padding: 0; }
+}

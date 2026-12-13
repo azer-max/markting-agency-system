@@ -1,0 +1,32 @@
+.project-overview__progress {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+.project-overview__progress > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-xs);
+}
+.project-overview__reasons {
+  margin: 0;
+  padding-left: 16px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+.project-overview__reasons li + li {
+  margin-top: 4px;
+}
+.project-overview__description {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  white-space: pre-wrap;
+}
+
+@media (max-width: 640px) {
+  .project-overview__progress {
+    grid-template-columns: 1fr;
+  }
+}
